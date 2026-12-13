@@ -4,7 +4,7 @@ import { mountLogin } from './views/login.js';
 import { mountAuthCallback } from './views/auth-callback.js';
 import { mountDashboard, mountPublicHome } from './views/dashboard.js';
 import { mountRoutine, unmountRoutine } from './views/routine.js';
-import { mountMeals } from './views/meals.js';
+import { mountMeals } from './views/meals/index.js';
 import { mountLists } from './views/lists.js';
 import { mountQuotes } from './views/quotes.js';
 import { mountJournal } from './views/journal.js';
@@ -165,7 +165,8 @@ class AppRouter {
     setupNavEvents((p) => this.navigate(p));
 
     if (path === '/meals') {
-      mountMeals(viewContainer, (p) => this.navigate(p));
+      const mounted = mountMeals(viewContainer, (p) => this.navigate(p));
+      this.currentViewCleanup = () => mounted.then(unmount => unmount?.()).catch(() => {});
     } else if (path === '/lists') {
       mountLists(viewContainer, (p) => this.navigate(p));
     } else if (path === '/quotes') {
