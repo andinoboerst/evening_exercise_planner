@@ -9,6 +9,7 @@ import {
 } from '../services/supabase.js';
 import { escapeHtml } from '../utils/escapeHtml.js';
 import { toast } from '../components/ui.js';
+import { projectEventsForDate } from '../utils/calendarSync.js';
 
 export async function mountDashboard(container, navigate) {
   const user = await getCurrentUser();
@@ -26,9 +27,7 @@ export async function mountDashboard(container, navigate) {
     bedtime: '23:00',
     wakeTime: '07:30'
   };
-  let upcomingPlannerEvents = [
-    { id: 'ev-1', title: 'Weekly Life & Meal Sync', timeLabel: '19:30', owner_type: 'together' }
-  ];
+  let upcomingPlannerEvents = [];
 
   const now = new Date();
   const pad = (n) => String(n).padStart(2, '0');
@@ -38,18 +37,17 @@ export async function mountDashboard(container, navigate) {
 
   if (isSupabaseConfigured && household?.id) {
     try {
-      // Fetch today's meal plan day
-      const today = new Date().getDay(); // 0 is Sun, 1 is Mon...
-      const dayOfWeek = (today + 6) % 7;
-
+      // Tonight's dinner (by real date; a free-text meal like "Eating out" counts too)
       const { data: planDays } = await supabase
         .from('meal_plan_days')
         .select('*, recipes(*)')
-        .eq('day_of_week', dayOfWeek)
+        .eq('meal_date', todayDateStr)
+        .eq('slot_type', 'dinner')
         .limit(1);
 
       if (planDays && planDays.length > 0) {
-        tonightMeal = planDays[0];
+        const d = planDays[0];
+        tonightMeal = d.recipes ? d : (d.custom_meal_title ? { ...d, recipes: { title: d.custom_meal_title } } : null);
       }
 
       // Fetch recent list items
@@ -110,31 +108,18 @@ export async function mountDashboard(container, navigate) {
         wakeTime: (override?.wake_time || def?.wake_time || '07:30').slice(0, 5)
       };
 
-      // Fetch today's planner events
+      // Today's planner events, expanded the same way the planner does (repeats, multi-day)
       const { data: evData } = await supabase
         .from('planner_events')
         .select('*')
-        .eq('household_id', household.id)
-        .or(`event_date.eq.${todayDateStr},recurrence_type.eq.weekly`)
-        .limit(6);
+        .eq('household_id', household.id);
 
-      if (evData && evData.length > 0) {
-        const matches = [];
-        for (const ev of evData) {
-          if (ev.event_date === todayDateStr || (ev.recurrence_type === 'weekly' && Array.isArray(ev.recurrence_days) && ev.recurrence_days.includes(isoDay))) {
-            let timeLabel = ev.is_all_day ? 'All day' : (ev.start_time ? ev.start_time.slice(0, 5) : '');
-            matches.push({
-              id: ev.id,
-              title: ev.title,
-              timeLabel,
-              owner_type: ev.owner_type
-            });
-          }
-        }
-        if (matches.length > 0) {
-          upcomingPlannerEvents = matches.slice(0, 3);
-        }
-      }
+      upcomingPlannerEvents = projectEventsForDate(evData || [], todayDateStr).slice(0, 3).map(ev => ({
+        id: ev.id,
+        title: ev.title,
+        timeLabel: ev.is_all_day ? 'All day' : (ev.start_time ? ev.start_time.slice(0, 5) : ''),
+        owner_type: ev.owner_type
+      }));
     } catch (e) {
       console.warn('Dashboard fetch error:', e);
     }
@@ -201,122 +186,7 @@ export async function mountDashboard(container, navigate) {
         </button>
       </section>
 
-      <!-- Three Core App Launch Cards -->
-      <section class="dash-apps-grid">
-        <!-- 1. Nighttime Routine -->
-        <div class="app-launch-card card-routine glass-panel" data-nav="/routine">
-          <div class="card-badge">Daily Habit</div>
-          <div class="card-icon-wrap icon-routine">
-            <span>🌙</span>
-          </div>
-          <div class="card-body">
-            <h2 class="card-title">Nighttime Routine</h2>
-            <p class="card-desc">A guided 30-minute mat routine for two: strength, stretching and a 5-minute wind-down, with voice and calm sound. Works on the TV too.</p>
-          </div>
-          <div class="card-footer">
-            <span class="card-action-label">Start Tonight's Routine</span>
-            <span class="card-arrow">→</span>
-          </div>
-        </div>
-
-        <!-- 2. Meal Prep & Kitchen -->
-        <div class="app-launch-card card-meals glass-panel" data-nav="/meals">
-          <div class="card-badge">Kitchen Hub</div>
-          <div class="card-icon-wrap icon-meals">
-            <span>🍳</span>
-          </div>
-          <div class="card-body">
-            <h2 class="card-title">Meal Prep & Kitchen</h2>
-            <p class="card-desc">Pantry-optimized weekly meal planner, recipe library, and smart auto-sync shopping list.</p>
-          </div>
-          <div class="card-footer">
-            <span class="card-action-label">Open Kitchen & Pantry</span>
-            <span class="card-arrow">→</span>
-          </div>
-        </div>
-
-        <!-- 3. Our Shared Lists -->
-        <div class="app-launch-card card-lists glass-panel" data-nav="/lists">
-          <div class="card-badge">Collections</div>
-          <div class="card-icon-wrap icon-lists">
-            <span>📝</span>
-          </div>
-          <div class="card-body">
-            <h2 class="card-title">Our Shared Lists</h2>
-            <p class="card-desc">Movies to watch, vinyl records to hunt for, travel spots, and custom checkbox wishlists.</p>
-          </div>
-          <div class="card-footer">
-            <span class="card-action-label">View Our Lists</span>
-            <span class="card-arrow">→</span>
-          </div>
-        </div>
-
-        <!-- 4. Note Board -->
-        <div class="app-launch-card card-quotes glass-panel" data-nav="/quotes">
-          <div class="card-badge">Pinned Notes</div>
-          <div class="card-icon-wrap icon-quotes">
-            <span>📌</span>
-          </div>
-          <div class="card-body">
-            <h2 class="card-title">Note Board</h2>
-            <p class="card-desc">Funny phrases, sweet reminders, and things we say to each other.</p>
-          </div>
-          <div class="card-footer">
-            <span class="card-action-label">Open Note Board</span>
-            <span class="card-arrow">→</span>
-          </div>
-        </div>
-
-        <!-- 5. Couples Life, Sleep & Schedule Planner -->
-        <div class="app-launch-card card-planner glass-panel" data-nav="/planner">
-          <div class="card-badge">Weekly Schedule</div>
-          <div class="card-icon-wrap icon-planner">
-            <span>📅</span>
-          </div>
-          <div class="card-body">
-            <h2 class="card-title">Life & Sleep Planner</h2>
-            <p class="card-desc">Where we sleep tonight, morning alarms, weekly shared events, and 1-way Google Calendar sync.</p>
-          </div>
-          <div class="card-footer">
-            <span class="card-action-label">Open Weekly Planner</span>
-            <span class="card-arrow">→</span>
-          </div>
-        </div>
-
-        <!-- Journal -->
-        <div class="app-launch-card card-journal glass-panel" data-nav="/journal">
-          <div class="card-badge">Letters</div>
-          <div class="card-icon-wrap icon-journal">
-            <span>💌</span>
-          </div>
-          <div class="card-body">
-            <h2 class="card-title">Our Letters</h2>
-            <p class="card-desc">Longer, deeper messages to each other, with photos and scanned handwritten notes.</p>
-          </div>
-          <div class="card-footer">
-            <span class="card-action-label">Open Letters</span>
-            <span class="card-arrow">→</span>
-          </div>
-        </div>
-
-        <!-- Diary -->
-        <div class="app-launch-card card-diary glass-panel" data-nav="/diary">
-          <div class="card-badge">Memories</div>
-          <div class="card-icon-wrap icon-diary">
-            <span>📖</span>
-          </div>
-          <div class="card-body">
-            <h2 class="card-title">Our Diary</h2>
-            <p class="card-desc">Trips and days together, told as stories with photos and maps right where they belong.</p>
-          </div>
-          <div class="card-footer">
-            <span class="card-action-label">Open Diary</span>
-            <span class="card-arrow">→</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- Quick Summary Widgets -->
+      <!-- Today: sleep, dinner, lists, notes -->
       <section class="dash-widgets-grid">
         <!-- Tonight's Sleep & Alarms Widget -->
         <div class="dash-widget glass-panel">
@@ -459,6 +329,105 @@ export async function mountDashboard(container, navigate) {
                 <button class="btn-secondary-sm" data-nav="/quotes" style="margin-top: 8px;">Pin a Note</button>
               </div>
             `}
+          </div>
+        </div>
+      </section>
+
+      <!-- All apps -->
+      <section class="dash-apps-grid">
+        <!-- 2. Meal Prep & Kitchen -->
+        <div class="app-launch-card card-meals glass-panel" data-nav="/meals">
+          <div class="card-badge">Kitchen Hub</div>
+          <div class="card-icon-wrap icon-meals">
+            <span>🍳</span>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">Meal Prep & Kitchen</h2>
+            <p class="card-desc">Pantry-optimized weekly meal planner, recipe library, and smart auto-sync shopping list.</p>
+          </div>
+          <div class="card-footer">
+            <span class="card-action-label">Open Kitchen & Pantry</span>
+            <span class="card-arrow">→</span>
+          </div>
+        </div>
+
+        <!-- 3. Our Shared Lists -->
+        <div class="app-launch-card card-lists glass-panel" data-nav="/lists">
+          <div class="card-badge">Collections</div>
+          <div class="card-icon-wrap icon-lists">
+            <span>📝</span>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">Our Shared Lists</h2>
+            <p class="card-desc">Movies to watch, vinyl records to hunt for, travel spots, and custom checkbox wishlists.</p>
+          </div>
+          <div class="card-footer">
+            <span class="card-action-label">View Our Lists</span>
+            <span class="card-arrow">→</span>
+          </div>
+        </div>
+
+        <!-- 4. Note Board -->
+        <div class="app-launch-card card-quotes glass-panel" data-nav="/quotes">
+          <div class="card-badge">Pinned Notes</div>
+          <div class="card-icon-wrap icon-quotes">
+            <span>📌</span>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">Note Board</h2>
+            <p class="card-desc">Funny phrases, sweet reminders, and things we say to each other.</p>
+          </div>
+          <div class="card-footer">
+            <span class="card-action-label">Open Note Board</span>
+            <span class="card-arrow">→</span>
+          </div>
+        </div>
+
+        <!-- 5. Couples Life, Sleep & Schedule Planner -->
+        <div class="app-launch-card card-planner glass-panel" data-nav="/planner">
+          <div class="card-badge">Weekly Schedule</div>
+          <div class="card-icon-wrap icon-planner">
+            <span>📅</span>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">Life & Sleep Planner</h2>
+            <p class="card-desc">Where we sleep tonight, morning alarms, weekly shared events, and 1-way Google Calendar sync.</p>
+          </div>
+          <div class="card-footer">
+            <span class="card-action-label">Open Weekly Planner</span>
+            <span class="card-arrow">→</span>
+          </div>
+        </div>
+
+        <!-- Journal -->
+        <div class="app-launch-card card-journal glass-panel" data-nav="/journal">
+          <div class="card-badge">Letters</div>
+          <div class="card-icon-wrap icon-journal">
+            <span>💌</span>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">Our Letters</h2>
+            <p class="card-desc">Longer, deeper messages to each other, with photos and scanned handwritten notes.</p>
+          </div>
+          <div class="card-footer">
+            <span class="card-action-label">Open Letters</span>
+            <span class="card-arrow">→</span>
+          </div>
+        </div>
+
+        <!-- Diary -->
+        <div class="app-launch-card card-diary glass-panel" data-nav="/diary">
+          <div class="card-badge">Memories</div>
+          <div class="card-icon-wrap icon-diary">
+            <span>📖</span>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">Our Diary</h2>
+            <p class="card-desc">Trips and days together, told as stories with photos and maps right where they belong.</p>
+          </div>
+          <div class="card-footer">
+            <span class="card-action-label">Open Diary</span>
+            <span class="card-arrow">→</span>
           </div>
         </div>
       </section>

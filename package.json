@@ -13,8 +13,6 @@
     "@capacitor/cli": "^8.5.3",
     "@capacitor/core": "^8.5.3",
     "@vitejs/plugin-basic-ssl": "^2.3.0",
-    "canvas-confetti": "^1.9.4",
-    "lucide": "^1.53.0",
     "rrule": "^2.8.1",
     "vite": "^8.3.0",
     "vite-plugin-pwa": "^2.0.0",
@@ -23,6 +21,6 @@
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.117.3",
-    "qrcode": "^1.5.4"
+    "lucide": "^1.91.0"
   }
 }
