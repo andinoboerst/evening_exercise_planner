@@ -12,6 +12,7 @@ import { mountDiary } from './views/diary.js';
 import { mountPlanner } from './views/planner/index.js';
 import { mountPrivacyPolicy } from './views/privacy-policy.js';
 import { mountTermsOfService } from './views/terms-of-service.js';
+import { toast } from './components/ui.js';
 
 export function applyRouteTheme(path) {
   document.body.classList.remove('theme-hub', 'theme-routine', 'theme-meals', 'theme-lists', 'theme-quotes', 'theme-journal', 'theme-diary', 'theme-planner');
@@ -145,7 +146,7 @@ class AppRouter {
 
     // Check email allowlist for protected views
     if (!isEmailAllowed(user.email)) {
-      alert(`The Google account ${user.email} is not authorized for this private household.`);
+      toast(`The Google account ${user.email} is not part of this household.`, { kind: 'error' });
       this.navigate('/login');
       return;
     }

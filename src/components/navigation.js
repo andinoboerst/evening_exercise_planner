@@ -1,100 +1,101 @@
+import { House, CalendarDays, CookingPot, ListChecks, Ellipsis, StickyNote, Mail, BookOpen, LogOut, X } from 'lucide';
 import { getCurrentUser, signOut } from '../services/supabase.js';
+import { icon, confirmDialog } from './ui.js';
+
+// Main destinations. On a phone the first four plus "More" sit in the bottom bar;
+// on a laptop all of them are listed in the sidebar.
+// The night routine is parked: still reachable at /routine, but not in the navigation.
+const PRIMARY = [
+  { path: '/', label: 'Home', icon: House },
+  { path: '/planner', label: 'Planner', icon: CalendarDays },
+  { path: '/meals', label: 'Meals', icon: CookingPot },
+  { path: '/lists', label: 'Lists', icon: ListChecks }
+];
+const SECONDARY = [
+  { path: '/quotes', label: 'Notes', icon: StickyNote },
+  { path: '/journal', label: 'Letters', icon: Mail },
+  { path: '/diary', label: 'Diary', icon: BookOpen }
+];
+
+const link = (item, activePath, cls) => `
+  <a href="${item.path}" class="${cls} ${activePath === item.path ? 'active' : ''}" data-nav="${item.path}" ${activePath === item.path ? 'aria-current="page"' : ''}>
+    ${icon(item.icon, { size: 22 })}
+    <span class="nav-label">${item.label}</span>
+  </a>`;
 
 export function renderBottomDock(activePath = '/') {
-  const dock = document.createElement('nav');
-  dock.className = 'app-bottom-dock';
-  dock.id = 'app-bottom-dock';
+  const nav = document.createElement('nav');
+  nav.className = 'app-nav';
+  nav.id = 'app-bottom-dock';
+  nav.setAttribute('aria-label', 'Main');
+  const moreActive = SECONDARY.some(i => i.path === activePath);
 
-  const items = [
-    { path: '/', label: 'Home', icon: '🏠' },
-    { path: '/planner', label: 'Planner', icon: '📅' },
-    { path: '/routine', label: 'Routine', icon: '🌙' },
-    { path: '/meals', label: 'Meals', icon: '🍳' },
-    { path: '/lists', label: 'Lists', icon: '📝' },
-    { path: '/quotes', label: 'Notes', icon: '📌' },
-    { path: '/journal', label: 'Letters', icon: '💌' },
-    { path: '/diary', label: 'Diary', icon: '📖' }
-  ];
-
-  dock.innerHTML = `
-    <div class="dock-container">
-      ${items.map(item => {
-        const isActive = activePath === item.path;
-        return `
-          <a href="${item.path}" class="dock-item ${isActive ? 'active' : ''}" data-nav="${item.path}">
-            <span class="dock-icon">${item.icon}</span>
-            <span class="dock-label">${item.label}</span>
-            ${isActive ? '<span class="dock-active-pill"></span>' : ''}
-          </a>
-        `;
-      }).join('')}
+  nav.innerHTML = `
+    <div class="app-nav-brand">
+      <img src="/favicon-32x32.png" alt="" width="28" height="28" />
+      <span>AndiNú</span>
     </div>
-  `;
-
-  return dock;
-}
-
-export function renderTopNav(activePath = '/', title = 'AndiNú') {
-  const header = document.createElement('header');
-  header.className = 'app-top-nav';
-  header.id = 'app-top-nav';
-
-  header.innerHTML = `
-    <div class="nav-content">
-      <a href="/" class="nav-brand" data-nav="/">
-        <div class="nav-brand-icon">
-          <img src="/AndiNu_icon.png" alt="AndiNú" class="nav-brand-img" />
-        </div>
-        <div class="nav-brand-text">
-          <span class="nav-title">${title}</span>
-          <span class="nav-domain">andinu.cc</span>
-        </div>
-      </a>
-
-      <div class="nav-actions">
-        <a href="/" class="nav-link ${activePath === '/' ? 'active' : ''}" data-nav="/">Hub</a>
-        <a href="/planner" class="nav-link ${activePath === '/planner' ? 'active' : ''}" data-nav="/planner">Planner</a>
-        <a href="/routine" class="nav-link ${activePath === '/routine' ? 'active' : ''}" data-nav="/routine">Routine</a>
-        <a href="/meals" class="nav-link ${activePath === '/meals' ? 'active' : ''}" data-nav="/meals">Meals</a>
-        <a href="/lists" class="nav-link ${activePath === '/lists' ? 'active' : ''}" data-nav="/lists">Lists</a>
-        <a href="/quotes" class="nav-link ${activePath === '/quotes' ? 'active' : ''}" data-nav="/quotes">Note Board</a>
-        <a href="/journal" class="nav-link ${activePath === '/journal' ? 'active' : ''}" data-nav="/journal">Letters</a>
-        <a href="/diary" class="nav-link ${activePath === '/diary' ? 'active' : ''}" data-nav="/diary">Diary</a>
-        
-        <button id="nav-btn-user" class="nav-user-pill" title="Account settings">
-          <span class="user-avatar">✨</span>
-          <span id="nav-user-email" class="user-email-label">Account</span>
-        </button>
+    <div class="app-nav-items">
+      ${PRIMARY.map(i => link(i, activePath, 'app-nav-item')).join('')}
+      <div class="app-nav-wide">
+        ${SECONDARY.map(i => link(i, activePath, 'app-nav-item')).join('')}
       </div>
+      <button type="button" class="app-nav-item app-nav-more ${moreActive ? 'active' : ''}" data-nav-more aria-haspopup="dialog" aria-expanded="false">
+        ${icon(Ellipsis, { size: 22 })}
+        <span class="nav-label">More</span>
+      </button>
     </div>
-  `;
-
-  return header;
+    <button type="button" class="app-nav-signout" data-nav-signout>
+      ${icon(LogOut, { size: 18 })}<span class="nav-label">Sign out</span>
+    </button>
+    <div class="app-more-sheet" hidden>
+      <div class="app-more-panel" role="dialog" aria-label="More">
+        <div class="app-more-head">
+          <span>More</span>
+          <button type="button" class="ui-icon-btn" data-more-close aria-label="Close">${icon(X)}</button>
+        </div>
+        ${SECONDARY.map(i => link(i, activePath, 'app-more-item')).join('')}
+        <button type="button" class="app-more-item" data-nav-signout>${icon(LogOut, { size: 22 })}<span class="nav-label">Sign out</span></button>
+      </div>
+    </div>`;
+  return nav;
 }
 
 export async function setupNavEvents(navigate) {
-  // Bind all data-nav links
   document.querySelectorAll('[data-nav]').forEach(el => {
     el.addEventListener('click', (e) => {
       e.preventDefault();
       const path = el.getAttribute('data-nav');
+      closeMore();
       if (path) navigate(path);
     });
   });
 
-  // User pill dropdown / sign out
-  const userBtn = document.getElementById('nav-btn-user');
-  const userLabel = document.getElementById('nav-user-email');
-  const user = await getCurrentUser();
-  if (user && userLabel) {
-    const displayName = user.user_metadata?.full_name || user.email?.split('@')[0] || 'Andi';
-    userLabel.textContent = displayName;
+  const nav = document.getElementById('app-bottom-dock');
+  if (!nav) return;
+  const sheet = nav.querySelector('.app-more-sheet');
+  const moreBtn = nav.querySelector('[data-nav-more]');
+
+  function closeMore() {
+    if (!sheet || sheet.hidden) return;
+    sheet.hidden = true;
+    moreBtn?.setAttribute('aria-expanded', 'false');
   }
 
-  userBtn?.addEventListener('click', () => {
-    if (confirm('Do you want to sign out?')) {
-      signOut();
-    }
+  moreBtn?.addEventListener('click', () => {
+    sheet.hidden = !sheet.hidden;
+    moreBtn.setAttribute('aria-expanded', String(!sheet.hidden));
+    if (!sheet.hidden) sheet.querySelector('.app-more-item')?.focus();
   });
-}
+  sheet?.addEventListener('click', (e) => {
+    if (e.target === sheet || e.target.closest('[data-more-close]')) closeMore();
+  });
+  sheet?.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeMore(); moreBtn?.focus(); } });
 
+  nav.querySelectorAll('[data-nav-signout]').forEach(btn => btn.addEventListener('click', async () => {
+    closeMore();
+    const user = await getCurrentUser();
+    const who = user?.user_metadata?.full_name || user?.email || '';
+    if (await confirmDialog({ title: 'Sign out?', message: who ? `You are signed in as ${who}.` : '', confirmLabel: 'Sign out' })) signOut();
+  }));
+}

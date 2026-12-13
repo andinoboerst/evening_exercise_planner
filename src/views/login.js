@@ -1,4 +1,5 @@
 import { signInWithGoogle, isSupabaseConfigured } from '../services/supabase.js';
+import { toast } from '../components/ui.js';
 
 export function mountLogin(container, navigate) {
   container.innerHTML = `
@@ -63,7 +64,7 @@ export function mountLogin(container, navigate) {
     }
     const { error } = await signInWithGoogle();
     if (error) {
-      alert(`Sign in failed: ${error.message}`);
+      toast(`Sign in failed: ${error.message}`, { kind: 'error' });
       if (btn) {
         btn.innerHTML = `<span>Continue with Google</span>`;
         btn.disabled = false;

@@ -8,6 +8,7 @@ import {
   isSupabaseConfigured 
 } from '../services/supabase.js';
 import { escapeHtml } from '../utils/escapeHtml.js';
+import { toast } from '../components/ui.js';
 
 export async function mountDashboard(container, navigate) {
   const user = await getCurrentUser();
@@ -553,9 +554,9 @@ export async function mountDashboard(container, navigate) {
 
     const { error } = await inviteHouseholdMember(household.id, email);
     if (error) {
-      alert(`Could not add partner: ${error.message}`);
+      toast(`Could not add partner: ${error.message}`, { kind: 'error' });
     } else {
-      alert(`Partner ${email} successfully invited! The next time she signs in with Google, she will be automatically linked.`);
+      toast(`${email} was added. They are linked the next time they sign in with Google.`, { kind: 'success' });
       if (modal) modal.style.display = 'none';
       mountDashboard(container, navigate);
     }
@@ -768,7 +769,7 @@ export function mountPublicHome(container, navigate) {
     }
     const { error } = await signInWithGoogle();
     if (error) {
-      alert(`Sign in failed: ${error.message}`);
+      toast(`Sign in failed: ${error.message}`, { kind: 'error' });
       if (btn) {
         btn.innerHTML = `<span>Sign in with Google</span>`;
         btn.disabled = false;

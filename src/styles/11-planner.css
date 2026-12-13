@@ -1,0 +1,1027 @@
+/* ==============================================================================
+   APP 4: COUPLES WEEKLY LIFE, SLEEP & SCHEDULE PLANNER (/planner)
+   Aesthetic: "Scandinavian Chrono Studio"
+   - Crisp warm ivory (#FBF9F5)
+   - Stone borders (#E5E0D8)
+   - Deep charcoal text (#18181B)
+   - Strict couple colors:
+     * Me (Andino): Forest Green (#15803D border/accent, #DCFCE7 fill, #14532D text)
+     * Her (Núria): Ocean Blue (#1D4ED8 border/accent, #DBEAFE fill, #1E3A8A text)
+     * Together: Wine Burgundy (#9F1239 border/accent, #FFE4E6 fill, #881337 text)
+   ============================================================================== */
+
+body.theme-planner {
+  --planner-bg: #FBF9F5;
+  --planner-surface: #FFFFFF;
+  --planner-surface-subtle: #FAF7F2;
+  --planner-border: #E5E0D8;
+  --planner-border-subtle: #EFEBE4;
+  --planner-text: #18181B;
+  --planner-text-muted: #71717A;
+  --planner-text-dim: #A1A1AA;
+  --app-max-width: 100%;
+  
+  --me-border: #15803D;
+  --me-bg: #DCFCE7;
+  --me-text: #14532D;
+
+  --her-border: #1D4ED8;
+  --her-bg: #DBEAFE;
+  --her-text: #1E3A8A;
+
+  --together-border: #9F1239;
+  --together-bg: #FFE4E6;
+  --together-text: #881337;
+
+  background-color: var(--planner-bg);
+  color: var(--planner-text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+body.theme-planner #app {
+  background: var(--planner-bg);
+  min-height: 100vh;
+  max-width: 100%;
+  width: 100%;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.planner-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 90px;
+}
+
+/* Sticky Week Navigation Header */
+.planner-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(251, 249, 245, 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--planner-border);
+  padding: 12px 16px;
+}
+
+.planner-header-content {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.planner-brand-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.planner-brand-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: #F0ECE4;
+  color: #52525B;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--planner-border);
+}
+
+.planner-heading {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--planner-text);
+  margin: 0;
+}
+
+.planner-week-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #FFFFFF;
+  border: 1px solid var(--planner-border);
+  border-radius: 999px;
+  padding: 4px 6px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+}
+
+.planner-nav-btn {
+  background: transparent;
+  border: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #52525B;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.planner-nav-btn:hover {
+  background: #F4F1EA;
+  color: #18181B;
+}
+
+.planner-week-title {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #18181B;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+
+.planner-today-btn {
+  background: #F4F1EA;
+  border: 1px solid var(--planner-border);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #52525B;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.planner-today-btn:hover {
+  background: #EAE5DC;
+  color: #18181B;
+}
+
+.planner-today-btn.is-current {
+  background: #DCFCE7;
+  color: #15803D;
+  border-color: #BBF7D0;
+}
+
+.planner-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.planner-btn-primary {
+  background: #18181B;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 999px;
+  padding: 7px 16px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.planner-btn-primary:hover {
+  background: #27272A;
+  transform: translateY(-1px);
+}
+
+.planner-btn-subtle {
+  background: #FFFFFF;
+  border: 1px solid var(--planner-border);
+  border-radius: 999px;
+  padding: 7px 13px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #52525B;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.planner-btn-subtle:hover {
+  background: #FAF7F2;
+  border-color: #D6CEC3;
+  color: #18181B;
+}
+
+/* Mobile Sticky Mon-Sun Day Pill Strip (< 768px) */
+.planner-mobile-strip-wrap {
+  position: sticky;
+  top: 57px;
+  z-index: 90;
+  background: rgba(251, 249, 245, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--planner-border);
+  padding: 8px 12px;
+}
+
+.planner-mobile-strip {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.planner-day-pill {
+  background: #FFFFFF;
+  border: 1px solid var(--planner-border);
+  border-radius: 12px;
+  padding: 6px 2px 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.planner-day-pill:hover {
+  border-color: #D6CEC3;
+  background: #FAF7F2;
+}
+
+.planner-day-pill.is-today {
+  border-color: #15803D;
+  background: #F2FBF5;
+}
+
+.planner-day-pill.selected-pill {
+  border-color: #18181B;
+  background: #F4F1EA;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+.day-pill-letter {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #71717A;
+  text-transform: uppercase;
+}
+
+.day-pill-num {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #18181B;
+  line-height: 1;
+}
+
+.day-pill-sleep-icon {
+  font-size: 0.9rem;
+  margin-top: 2px;
+}
+
+.day-pill-dots {
+  display: flex;
+  gap: 2px;
+  min-height: 5px;
+  margin-top: 2px;
+}
+
+.dot-green {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #15803D;
+}
+
+.dot-blue {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #1D4ED8;
+}
+
+.dot-burgundy {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #9F1239;
+}
+
+/* Main Board Layout */
+.planner-board-container {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  overflow-x: auto;
+  overflow-y: visible;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: #D6D0C5 transparent;
+}
+
+.planner-board-container::-webkit-scrollbar {
+  height: 8px;
+}
+
+.planner-board-container::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.planner-board-container::-webkit-scrollbar-thumb {
+  background-color: #D6D0C5;
+  border-radius: 999px;
+  border: 2px solid var(--planner-bg);
+}
+
+.planner-board-container::-webkit-scrollbar-thumb:hover {
+  background-color: #B8B0A2;
+}
+
+.planner-days-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 14px;
+}
+
+/* Day Column / Card */
+.planner-day-card {
+  background: #FFFFFF;
+  border: 1px solid var(--planner-border);
+  border-radius: 18px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 2px 8px rgba(24, 24, 27, 0.03);
+  scroll-margin-top: 140px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.planner-day-card.is-today {
+  border-color: #15803D;
+  box-shadow: 0 4px 18px rgba(21, 128, 61, 0.08);
+}
+
+.day-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--planner-border-subtle);
+  padding-bottom: 10px;
+}
+
+.day-header-left {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.day-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #18181B;
+}
+
+.day-date {
+  font-size: 0.86rem;
+  color: #71717A;
+  font-weight: 500;
+}
+
+.day-today-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: #DCFCE7;
+  color: #14532D;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid #BBF7D0;
+}
+
+.day-quick-add-btn {
+  background: #FAF7F2;
+  border: 1px solid var(--planner-border);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  color: #52525B;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.day-quick-add-btn:hover {
+  background: #18181B;
+  color: #FFFFFF;
+  border-color: #18181B;
+}
+
+/* Partner Heads-Up Status Box */
+.day-partner-status-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.partner-status-pill {
+  width: 100%;
+  text-align: left;
+  border: 1px dashed var(--planner-border);
+  border-radius: 10px;
+  padding: 6px 9px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: #FAF7F2;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-size: 0.8rem;
+}
+
+.partner-status-pill:hover {
+  border-style: solid;
+  border-color: #D6CEC3;
+  background: #FFFFFF;
+}
+
+.partner-status-pill.status-me {
+  background: #F4FAF6;
+  border-color: rgba(21, 128, 61, 0.25);
+}
+
+.partner-status-pill.status-me:hover {
+  border-color: #15803D;
+}
+
+.partner-status-pill.status-her {
+  background: #F4F8FD;
+  border-color: rgba(29, 78, 216, 0.25);
+}
+
+.partner-status-pill.status-her:hover {
+  border-color: #1D4ED8;
+}
+
+.status-indicator-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.status-owner-label {
+  font-weight: 700;
+  font-size: 0.76rem;
+  color: #52525B;
+  flex-shrink: 0;
+}
+
+.status-text {
+  flex: 1;
+  color: #18181B;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status-placeholder {
+  color: #A1A1AA;
+  font-style: italic;
+  font-weight: normal;
+}
+
+/* Sleep & Alarm Card */
+.day-sleep-card {
+  background: #FAF7F2;
+  border: 1px solid #EAE5DC;
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.sleep-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sleep-card-title {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #71717A;
+}
+
+.sleep-override-badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  background: #FEF3C7;
+  color: #B45309;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid #FDE68A;
+}
+
+.sleep-default-badge {
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: #A1A1AA;
+}
+
+.sleep-location-selector {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+
+.sleep-loc-pill {
+  background: #FFFFFF;
+  border: 1px solid var(--planner-border);
+  border-radius: 9px;
+  padding: 6px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.sleep-loc-pill:hover {
+  border-color: #18181B;
+}
+
+.sleep-loc-pill.selected {
+  background: #18181B;
+  color: #FFFFFF;
+  border-color: #18181B;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.sleep-loc-pill .loc-icon {
+  font-size: 1rem;
+}
+
+.sleep-loc-pill .loc-text {
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.sleep-times-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sleep-time-badge {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: #FFFFFF;
+  border: 1px solid var(--planner-border);
+  border-radius: 999px;
+  padding: 4px 9px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #18181B;
+}
+
+.separate-alarms-badge {
+  gap: 6px;
+  padding: 3px 6px;
+}
+
+.alarm-badge-item {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.alarm-badge-item.badge-green {
+  background: #DCFCE7;
+  color: #14532D;
+}
+
+.alarm-badge-item.badge-blue {
+  background: #DBEAFE;
+  color: #1E3A8A;
+}
+
+.sleep-edit-btn {
+  background: transparent;
+  border: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #71717A;
+  cursor: pointer;
+  margin-left: auto;
+  transition: all 0.15s ease;
+}
+
+.sleep-edit-btn:hover {
+  background: #EAE5DC;
+  color: #18181B;
+}
+
+.sleep-location-custom-note {
+  font-size: 0.78rem;
+  color: #52525B;
+  font-style: italic;
+  padding: 2px 4px;
+}
+
+.btn-set-phone-alarm {
+  width: 100%;
+  background: #18181B;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  margin-top: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn-set-phone-alarm:hover {
+  background: #27272A;
+  transform: translateY(-1px);
+}
+
+/* Chronological Events List */
+.day-events-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.day-events-empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border: 1px dashed var(--planner-border);
+  border-radius: 12px;
+  color: #A1A1AA;
+  font-size: 0.8rem;
+}
+
+.empty-add-btn {
+  background: #FAF7F2;
+  border: 1px solid var(--planner-border);
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #52525B;
+  cursor: pointer;
+}
+
+.empty-add-btn:hover {
+  background: #18181B;
+  color: #FFFFFF;
+  border-color: #18181B;
+}
+
+/* Event Cards (Me: Green, Her: Blue, Together: Burgundy) */
+.planner-event-card {
+  border-radius: 13px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: relative;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.planner-event-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+.planner-event-card.owner-me {
+  background: var(--me-bg);
+  border: 1px solid var(--me-border);
+  color: var(--me-text);
+}
+
+.planner-event-card.owner-her {
+  background: var(--her-bg);
+  border: 1px solid var(--her-border);
+  color: var(--her-text);
+}
+
+.planner-event-card.owner-together {
+  background: var(--together-bg);
+  border: 1px solid var(--together-border);
+  color: var(--together-text);
+}
+
+.event-card-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.event-owner-badge {
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.event-time-badge {
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.event-recurring-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.6);
+  padding: 1px 6px;
+  border-radius: 999px;
+  margin-left: auto;
+}
+
+.event-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 0;
+  color: inherit;
+}
+
+.event-meta-line {
+  font-size: 0.78rem;
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  line-height: 1.35;
+  opacity: 0.95;
+}
+
+.event-meta-line .meta-icon {
+  font-size: 0.8rem;
+  flex-shrink: 0;
+}
+
+.event-actions-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.btn-event-gcal {
+  text-decoration: none;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: inherit;
+  background: rgba(255, 255, 255, 0.75);
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  transition: all 0.15s ease;
+}
+
+.btn-event-gcal:hover {
+  background: #FFFFFF;
+}
+
+.btn-event-edit,
+.btn-event-delete {
+  background: transparent;
+  border: none;
+  font-size: 0.8rem;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 4px;
+  color: inherit;
+  opacity: 0.7;
+  transition: opacity 0.15s ease;
+}
+
+.btn-event-edit:hover,
+.btn-event-delete:hover {
+  opacity: 1;
+}
+
+/* ==============================================================================
+   ALL-DAY EVENTS STRIP (Google Calendar Top Bar Pattern)
+   ============================================================================== */
+.day-allday-events-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 2px;
+  margin-bottom: 2px;
+}
+
+.planner-allday-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 8px;
+  min-height: 26px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.planner-allday-bar:hover {
+  filter: brightness(0.97);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.planner-allday-bar:focus-visible {
+  outline: 2px solid var(--planner-border-focus);
+  outline-offset: 1px;
+}
+
+.planner-allday-bar:active {
+  transform: scale(0.99);
+}
+
+/* Color coding for all-day bars */
+.planner-allday-bar.owner-together {
+  background: var(--together-bg);
+  border: 1px solid var(--together-border);
+  color: var(--together-text);
+  border-left-width: 4px;
+}
+
+.planner-allday-bar.owner-me {
+  background: var(--me-bg);
+  border: 1px solid var(--me-border);
+  color: var(--me-text);
+  border-left-width: 4px;
+}
+
+.planner-allday-bar.owner-her {
+  background: var(--her-bg);
+  border: 1px solid var(--her-border);
+  color: var(--her-text);
+  border-left-width: 4px;
+}
+
+.allday-bar-content {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+.allday-recur-badge {
+  font-size: 0.8rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.allday-owner-tag {
+  font-size: 0.65rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.85);
+  flex-shrink: 0;
+  color: inherit;
+}
+
+.allday-bar-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 700;
+  color: inherit;
+}
+
+.allday-location-pin {
+  font-size: 0.72rem;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.allday-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  margin-left: 6px;
+}
+
+.planner-allday-bar:hover .allday-bar-actions,
+.planner-allday-bar:focus-within .allday-bar-actions {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .allday-bar-actions {
+    opacity: 0.85;
+  }
+}
+
+.btn-allday-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  background: rgba(255, 255, 255, 0.9);
+  color: inherit;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: none;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.btn-allday-action:hover {
+  background: #FFFFFF;
+  transform: scale(1.1);
+}
+
+/* Recurrence Helper Box */
+.recurrence-hint-box {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #F4F1EA;
+  border: 1px solid var(--planner-border);
+  font-size: 0.78rem;
+  color: var(--planner-text);
+  line-height: 1.4;
+}
+
+/* ==============================================================================
+   DESKTOP 7-COLUMN WEEKLY PLANNER BOARD (>= 768px)
+   ============================================================================== */
+@media (min-width: 768px) {
+  .planner-mobile-strip-wrap {
+    display: none;
+  }
+
+  .planner-header-content {
+    max-width: 100%;
+    padding: 0 12px;
+  }
+
+  .planner-days-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(230px, 1fr));
+    gap: 14px;
+    padding: 20px 24px 90px;
+    align-items: start;
+    width: 100%;
+    min-width: 1740px;
+    box-sizing: border-box;
+  }
+
+  .planner-day-card {
+    min-height: 520px;
+    padding: 14px 12px;
+  }
+}

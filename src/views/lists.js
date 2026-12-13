@@ -4,6 +4,8 @@ import {
   isSupabaseConfigured,
   generateUUID
 } from '../services/supabase.js';
+import { toast, confirmDialog } from '../components/ui.js';
+import { escapeHtml } from '../utils/escapeHtml.js';
 
 export async function mountLists(container, navigate) {
   const household = await getActiveHousehold();
@@ -417,7 +419,7 @@ export async function mountLists(container, navigate) {
 
         if (error) {
           console.error('Supabase error inserting list item:', error);
-          alert(`Supabase Error (${error.code || 'DB'}): ${error.message}\n\nPlease verify that the database migrations have been executed in your Supabase project.`);
+          toast(`Could not save: ${error.message}`, { kind: 'error' });
           return;
         }
 
@@ -437,7 +439,7 @@ export async function mountLists(container, navigate) {
       btn.addEventListener('click', async (e) => {
         e.stopPropagation();
         const id = btn.getAttribute('data-delete-id');
-        if (!confirm('Delete this item?')) return;
+        if (!(await confirmDialog({ title: 'Delete this item?', confirmLabel: 'Delete', danger: true }))) return;
 
         items = items.filter(i => i.id !== id);
 
@@ -479,7 +481,7 @@ export async function mountLists(container, navigate) {
 
       if (isSupabaseConfigured) {
         const { error } = await supabase.from('list_items').update({ ...patch, updated_at: new Date().toISOString() }).eq('id', item.id);
-        if (error) { alert(`Could not save: ${error.message}`); return; }
+        if (error) { toast(`Could not save: ${error.message}`, { kind: 'error' }); return; }
       }
       Object.assign(item, patch);
       if (!isSupabaseConfigured) localStorage.setItem(STORAGE_ITEMS_KEY, JSON.stringify(items));
@@ -502,11 +504,11 @@ export async function mountLists(container, navigate) {
       const cat = categories.find(c => c.id === activeCategoryId);
       if (!cat) return;
       const count = items.filter(i => i.category_id === cat.id).length;
-      if (!confirm(`Delete "${cat.name}"${count ? ` and its ${count} item${count > 1 ? 's' : ''}` : ''}? This can't be undone.`)) return;
+      if (!(await confirmDialog({ title: `Delete "${cat.name}"?`, message: `${count ? `Its ${count} item${count > 1 ? 's' : ''} will be deleted too. ` : ''}This cannot be undone.`, confirmLabel: 'Delete', danger: true }))) return;
 
       if (isSupabaseConfigured) {
         const { error } = await supabase.from('list_categories').delete().eq('id', cat.id);
-        if (error) { alert(`Could not delete: ${error.message}`); return; }
+        if (error) { toast(`Could not delete: ${error.message}`, { kind: 'error' }); return; }
       }
       categories = categories.filter(c => c.id !== cat.id);
       items = items.filter(i => i.category_id !== cat.id);
@@ -550,7 +552,7 @@ export async function mountLists(container, navigate) {
         if (isSupabaseConfigured) {
           const { error } = await supabase.from('list_categories').update(patch).eq('id', cat.id);
           if (error) {
-            alert(`Could not save: ${error.message}\n\nMake sure the latest database migration has been applied.`);
+            toast(`Could not save: ${error.message}`, { kind: 'error' });
             return;
           }
         }
@@ -579,7 +581,7 @@ export async function mountLists(container, navigate) {
 
         if (error) {
           console.error('Supabase error creating category:', error);
-          alert(`Supabase Error (${error.code || 'DB'}): ${error.message}\n\nPlease verify that the database migrations have been executed in your Supabase project.`);
+          toast(`Could not save: ${error.message}`, { kind: 'error' });
           return;
         }
 
@@ -598,15 +600,6 @@ export async function mountLists(container, navigate) {
     });
   }
 
-  function escapeHtml(str) {
-    if (!str) return '';
-    return str
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#039;');
-  }
 
   await loadData();
   render();

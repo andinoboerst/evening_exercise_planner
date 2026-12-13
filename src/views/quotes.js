@@ -4,6 +4,8 @@ import {
   isSupabaseConfigured,
   generateUUID
 } from '../services/supabase.js';
+import { confirmDialog } from '../components/ui.js';
+import { escapeHtml } from '../utils/escapeHtml.js';
 
 export async function mountQuotes(container, navigate) {
   const household = await getActiveHousehold();
@@ -158,15 +160,6 @@ export async function mountQuotes(container, navigate) {
     }
   }
 
-  function escapeHtml(str) {
-    if (!str) return '';
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#039;');
-  }
 
   function formatDate(isoStr) {
     if (!isoStr) return '';
@@ -732,7 +725,7 @@ export async function mountQuotes(container, navigate) {
       btn.addEventListener('click', async (e) => {
         e.stopPropagation();
         const id = btn.getAttribute('data-id');
-        if (!confirm('Unpin this quote from the board?')) return;
+        if (!(await confirmDialog({ title: 'Unpin this note?', message: 'It will be removed from the board.', confirmLabel: 'Unpin', danger: true }))) return;
 
         quotes = quotes.filter(q => q.id !== id);
 
