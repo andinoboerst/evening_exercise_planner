@@ -9,7 +9,7 @@ import { mountLists } from './views/lists.js';
 import { mountQuotes } from './views/quotes.js';
 import { mountJournal } from './views/journal.js';
 import { mountDiary } from './views/diary.js';
-import { mountPlanner } from './views/planner.js';
+import { mountPlanner } from './views/planner/index.js';
 import { mountPrivacyPolicy } from './views/privacy-policy.js';
 import { mountTermsOfService } from './views/terms-of-service.js';
 
