@@ -26,6 +26,7 @@ import {
   renderAlarmDialog,
   renderDeleteRecurringDialog
 } from './dialogs.js';
+import { confirmDialog, toast } from '../../components/ui.js';
 
 const VIEW_KEY = 'andinu_planner_view';
 
@@ -39,17 +40,6 @@ function loadViewMode() {
 
 function saveViewMode(mode) {
   try { localStorage.setItem(VIEW_KEY, mode); } catch (_) { }
-}
-
-// Short message at the bottom of the screen (uses the meal planner's toast style)
-function toast(msg) {
-  const el = document.createElement('div');
-  el.className = 'mp-toast';
-  el.setAttribute('role', 'status');
-  el.textContent = msg;
-  document.body.appendChild(el);
-  requestAnimationFrame(() => el.classList.add('show'));
-  setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 300); }, 4000);
 }
 
 export async function mountPlanner(container, navigate) {
@@ -355,9 +345,8 @@ export async function mountPlanner(container, navigate) {
           state.pendingDeleteRecurring = { eventId, instanceDate };
           openDialog('planner-delete-recurring-dialog');
         } else {
-          if (confirm('Delete this event?')) {
-            store.deleteEvent(eventId);
-          }
+          confirmDialog({ title: 'Delete this event?', confirmLabel: 'Delete', danger: true })
+            .then(ok => { if (ok) store.deleteEvent(eventId); });
         }
       });
     });
@@ -448,9 +437,8 @@ export async function mountPlanner(container, navigate) {
 
     // 15. Regenerate Feed Token
     document.getElementById('btn-regen-token')?.addEventListener('click', () => {
-      if (confirm('Regenerating your feed URL will invalidate existing subscriptions in Google Calendar. Continue?')) {
-        store.regenerateToken();
-      }
+      confirmDialog({ title: 'Make a new feed link?', message: 'The old link stops working, so Google Calendar subscriptions need the new one.', confirmLabel: 'Make new link' })
+        .then(ok => { if (ok) store.regenerateToken(); });
     });
 
     // 16. Modal Close Buttons & Backdrop Click Fallback

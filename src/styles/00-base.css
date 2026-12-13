@@ -1,0 +1,68 @@
+:root {
+  --bg-space: #070a12;
+  --bg-surface: #0e1322;
+  --bg-surface-elevated: #151c31;
+  --bg-glass: rgba(21, 28, 49, 0.72);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-accent: rgba(99, 102, 241, 0.35);
+
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+
+  --accent-strength: #6366f1; /* Indigo */
+  --accent-strength-glow: rgba(99, 102, 241, 0.35);
+  --accent-mobility: #8b5cf6; /* Violet */
+  --accent-mobility-glow: rgba(139, 92, 246, 0.35);
+  --accent-winddown: #ec4899; /* Rose */
+  --accent-winddown-glow: rgba(236, 72, 153, 0.35);
+
+  --spotify-green: #1db954;
+  --spotify-glow: rgba(29, 185, 84, 0.3);
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-full: 9999px;
+
+  --font-heading: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --safe-bottom: env(safe-area-inset-bottom, 16px);
+  --safe-top: env(safe-area-inset-top, 16px);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--app-bg, #FAF8F5);
+  color: var(--app-text, #1C1917);
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  position: relative;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* Base App Shell Layout */
+#app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  max-width: var(--app-max-width, 960px);
+  margin: 0 auto;
+  width: 100%;
+  padding: calc(var(--safe-top) + 8px) 16px calc(var(--safe-bottom) + 20px) 16px;
+  position: relative;
+  z-index: 1;
+  transition: max-width 0.25s ease;
+}

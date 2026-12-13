@@ -1,0 +1,165 @@
+/* ==============================================================================
+   SHARED MODALS & DIALOGS ACROSS ALL THEMES
+   ============================================================================== */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 1000;
+}
+
+.modal-dialog {
+  width: 100%;
+  max-width: 520px;
+  background: #FFFFFF;
+  border: 1px solid #E5DFD5;
+  border-radius: var(--radius-lg);
+  padding: 26px 28px;
+  color: #1C1917;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.modal-header h3 {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #1C1917;
+}
+
+.modal-close {
+  background: transparent;
+  border: none;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  color: #A8A29E;
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  transition: all 0.2s ease;
+}
+
+.modal-close:hover {
+  color: #1C1917;
+  background: #F4F1EA;
+}
+
+.modal-intro {
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: #78716C;
+  margin-bottom: 20px;
+}
+
+.household-members-box {
+  background: #F4F1EA;
+  border: 1px solid #E6E0D5;
+  border-radius: var(--radius-md);
+  padding: 16px;
+  margin-bottom: 20px;
+}
+
+.household-members-box h4 {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #78716C;
+  margin-bottom: 12px;
+}
+
+.member-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.member-row:last-child {
+  border-bottom: none;
+}
+
+.member-email {
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: #1C1917;
+}
+
+.member-role {
+  font-size: 0.72rem;
+  color: #A8A29E;
+  margin-left: 6px;
+}
+
+.member-status-pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+}
+
+.status-active {
+  background: #EBF5EF;
+  color: #2D5A43;
+}
+
+.status-pending {
+  background: #FEF3C7;
+  color: #B45309;
+}
+
+.invite-input-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.input-hint {
+  font-size: 0.76rem;
+  color: #A8A29E;
+  margin-top: 6px;
+}
+
+/* Emoji Picker in Categories Modal */
+.emoji-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.emoji-choice-btn {
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  font-size: 1.35rem;
+  padding: 10px 6px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.emoji-choice-btn:hover, .emoji-choice-btn.selected {
+  background: #EFF6FF;
+  border-color: #2563EB;
+  transform: scale(1.1);
+}

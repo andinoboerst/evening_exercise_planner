@@ -4,7 +4,7 @@ import { mountLogin } from './views/login.js';
 import { mountAuthCallback } from './views/auth-callback.js';
 import { mountDashboard, mountPublicHome } from './views/dashboard.js';
 import { mountRoutine, unmountRoutine } from './views/routine.js';
-import { mountMeals } from './views/meals.js';
+import { mountMeals } from './views/meals/index.js';
 import { mountLists } from './views/lists.js';
 import { mountQuotes } from './views/quotes.js';
 import { mountJournal } from './views/journal.js';
@@ -12,6 +12,7 @@ import { mountDiary } from './views/diary.js';
 import { mountPlanner } from './views/planner/index.js';
 import { mountPrivacyPolicy } from './views/privacy-policy.js';
 import { mountTermsOfService } from './views/terms-of-service.js';
+import { toast } from './components/ui.js';
 
 export function applyRouteTheme(path) {
   document.body.classList.remove('theme-hub', 'theme-routine', 'theme-meals', 'theme-lists', 'theme-quotes', 'theme-journal', 'theme-diary', 'theme-planner');
@@ -145,7 +146,7 @@ class AppRouter {
 
     // Check email allowlist for protected views
     if (!isEmailAllowed(user.email)) {
-      alert(`The Google account ${user.email} is not authorized for this private household.`);
+      toast(`The Google account ${user.email} is not part of this household.`, { kind: 'error' });
       this.navigate('/login');
       return;
     }
@@ -164,7 +165,8 @@ class AppRouter {
     setupNavEvents((p) => this.navigate(p));
 
     if (path === '/meals') {
-      mountMeals(viewContainer, (p) => this.navigate(p));
+      const mounted = mountMeals(viewContainer, (p) => this.navigate(p));
+      this.currentViewCleanup = () => mounted.then(unmount => unmount?.()).catch(() => {});
     } else if (path === '/lists') {
       mountLists(viewContainer, (p) => this.navigate(p));
     } else if (path === '/quotes') {

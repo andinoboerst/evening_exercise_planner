@@ -1,0 +1,246 @@
+/* ==============================================================================
+   OUR COLOR: shaded spruce (RGB 3, 87, 94)
+   Deliberately understated: small hints scattered through the app.
+   To remove them all, delete this block.
+   ============================================================================== */
+:root {
+  --spruce: #03575E;
+  --spruce-soft: rgba(3, 87, 94, 0.12);
+  --spruce-line: rgba(3, 87, 94, 0.35);
+}
+
+/* Text selection, caret, checkboxes/sliders and keyboard focus */
+::selection { background: rgba(3, 87, 94, 0.2); }
+input, textarea { caret-color: var(--spruce); }
+input[type='checkbox'], input[type='radio'], input[type='range'] { accent-color: var(--spruce); }
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--spruce-line);
+  outline-offset: 2px;
+}
+
+/* Scrollbars */
+html { scrollbar-color: var(--spruce-line) transparent; }
+body ::-webkit-scrollbar-thumb { background-color: var(--spruce-line); border-radius: 8px; }
+
+/* Home: a spruce hairline fading out along the bottom of the hero, and a tinted logo frame */
+body.theme-hub .dash-hero { position: relative; overflow: hidden; }
+body.theme-hub .dash-hero::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 45%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--spruce), transparent);
+  pointer-events: none;
+}
+body.theme-hub .dash-logo-wrap,
+body.theme-hub .login-logo-wrap { border-color: var(--spruce-line); }
+
+/* Login card gets the same hairline along its top edge */
+body.theme-hub .login-card { border-top: 2px solid var(--spruce-line); }
+
+/* Dialogs everywhere get a faint spruce top edge */
+.modal-dialog { border-top: 2px solid var(--spruce-line); }
+
+
+/* Diary list toolbar: search, year/month filters, sort */
+.diary-toolbar { display: grid; grid-template-columns: 1fr auto auto auto; gap: 10px; align-items: center; }
+@media (max-width: 620px) {
+  .diary-toolbar { grid-template-columns: 1fr 1fr; }
+  .diary-search { grid-column: 1 / -1; }
+}
+.diary-sort-btn {
+  padding: 10px 14px; border-radius: 10px; border: 1px solid #DCE5DB; background: #fff;
+  font-weight: 600; font-size: 0.88rem; color: #2D5F52; cursor: pointer; white-space: nowrap;
+}
+.diary-count { font-size: 0.85rem; color: #66756D; margin-bottom: 10px; }
+
+/* Headings written with # in letters and diary stories */
+.journal-entry-body h3, .diary-text h3 { font-family: Georgia, serif; font-size: 1.35rem; line-height: 2rem; margin: 0 0 0.5rem; }
+.journal-entry-body h4, .diary-text h4 { font-family: Georgia, serif; font-size: 1.12rem; line-height: 2rem; margin: 0 0 0.25rem; }
+.diary-text h3 { line-height: 1.4; margin: 1.2em 0 0.4em; }
+.diary-text h4 { line-height: 1.4; margin: 1em 0 0.3em; }
+
+/* Diary cover picker */
+.diary-block-image { position: relative; }
+.diary-cover-badge {
+  position: absolute; top: 8px; left: 8px; padding: 3px 10px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92); color: #2D5F52; font-size: 0.78rem; font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+.diary-block-controls .diary-cover-btn { filter: grayscale(1); opacity: 0.55; }
+.diary-block-controls .diary-cover-btn.is-cover { filter: none; opacity: 1; background: #FFF6D6; border-color: #E8C95A; }
+
+/* ---- Planner view toggle & month view ---- */
+.planner-view-toggle {
+  display: flex;
+  background: #F4F1EA;
+  border: 1px solid var(--planner-border);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
+.planner-view-btn {
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  padding: 4px 14px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #52525B;
+  cursor: pointer;
+}
+.planner-view-btn.active {
+  background: #18181B;
+  color: #FFFFFF;
+}
+
+.planner-month {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 16px 12px 90px;
+}
+.month-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin-bottom: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #71717A;
+  text-align: center;
+}
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.month-cell {
+  background: #FFFFFF;
+  border: 1px solid var(--planner-border);
+  border-radius: 10px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  cursor: pointer;
+  overflow: hidden;
+}
+.month-cell:hover { border-color: #A1A1AA; }
+.month-cell.is-outside { background: #FAF8F4; opacity: 0.6; }
+.month-cell.is-today { border-color: #15803D; box-shadow: 0 0 0 1px #15803D inset; }
+.month-cell-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+}
+.month-cell-num { font-weight: 700; color: #18181B; }
+.month-cell.is-today .month-cell-num {
+  background: #15803D;
+  color: #FFFFFF;
+  border-radius: 999px;
+  padding: 0 6px;
+}
+.month-cell-sleep { font-size: 0.75rem; }
+.month-cell-events { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.month-chip {
+  display: flex;
+  gap: 4px;
+  align-items: baseline;
+  border: 1px solid;
+  border-radius: 5px;
+  padding: 1px 5px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+}
+.mc-time { font-variant-numeric: tabular-nums; opacity: 0.8; flex: none; }
+.mc-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.month-more { font-size: 0.68rem; color: #71717A; padding-left: 4px; }
+
+@media (max-width: 680px) {
+  .planner-month { padding: 12px 6px 90px; }
+  .month-cell { padding: 4px 3px; }
+  .month-cell-sleep { display: none; }
+  .month-cell-events { flex-direction: row; flex-wrap: wrap; gap: 3px; }
+  .month-chip { width: 8px; height: 8px; padding: 0; border-radius: 50%; background-clip: padding-box; }
+  .month-chip .mc-time, .month-chip .mc-title { display: none; }
+  .month-more { font-size: 0.6rem; padding: 0; }
+}
+
+/* ---- Planner day view ---- */
+.day-name-link { background: none; border: none; padding: 0; cursor: pointer; font-family: inherit; text-align: left; }
+.day-name-link:hover { text-decoration: underline; }
+
+.planner-dayview {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 12px 12px 90px;
+}
+.dv-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 4px 10px 64px;
+}
+.dv-header-dow { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #71717A; }
+.dv-header-num { font-size: 1.8rem; font-weight: 600; color: #18181B; line-height: 1; }
+.planner-dayview.is-today .dv-header-num {
+  background: #15803D; color: #fff; border-radius: 999px; padding: 4px 12px;
+}
+.dv-header-meta { display: flex; gap: 10px; font-size: 0.8rem; color: #52525B; flex: 1; }
+.dv-allday { margin: 0 0 8px 64px; }
+.dv-scroll {
+  max-height: calc(100vh - 260px);
+  min-height: 360px;
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid var(--planner-border);
+  border-radius: 12px;
+}
+.dv-grid { position: relative; }
+.dv-hour-row { display: flex; box-sizing: border-box; }
+.dv-hour-label {
+  width: 56px; flex: none; text-align: right; padding-right: 8px;
+  font-size: 0.72rem; color: #71717A; transform: translateY(-7px);
+  font-variant-numeric: tabular-nums;
+}
+.dv-hour-line { flex: 1; border-top: 1px solid #E4E4E7; border-left: 1px solid #E4E4E7; cursor: pointer; }
+.dv-hour-row:first-child .dv-hour-line { border-top-color: transparent; }
+.dv-hour-line:hover { background: #FAFAF9; }
+.dv-events { position: absolute; top: 0; bottom: 0; left: 56px; right: 0; pointer-events: none; }
+.dv-event {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px solid;
+  border-left-width: 4px;
+  border-radius: 6px;
+  padding: 2px 6px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 0.78rem;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.dv-event:hover { filter: brightness(0.96); z-index: 2; }
+.dv-event-title { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dv-event-time, .dv-event-loc { font-size: 0.7rem; opacity: 0.85; }
+.dv-now { position: absolute; left: 56px; right: 0; height: 2px; background: #DC2626; z-index: 3; pointer-events: none; }
+.dv-now::before { content: ''; position: absolute; left: -5px; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: #DC2626; }
+
+@media (max-width: 680px) {
+  .planner-dayview { padding: 8px 6px 90px; }
+  .dv-header { padding-left: 8px; }
+  .dv-allday { margin-left: 0; }
+  .dv-hour-label { width: 44px; }
+  .dv-events, .dv-now { left: 44px; }
+}

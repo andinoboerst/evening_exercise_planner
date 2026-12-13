@@ -8,6 +8,7 @@ import {
 import { escapeHtml } from '../utils/escapeHtml.js';
 import { renderParagraphs } from '../utils/richText.js';
 import { resizeImage, blobToDataUrl } from '../utils/images.js';
+import { toast, confirmDialog } from '../components/ui.js';
 
 const BUCKET = 'journal-images';
 const STORAGE_ENTRIES_KEY = 'andinu_cache_journal';
@@ -381,11 +382,11 @@ export async function mountJournal(container, navigate) {
 
   async function deleteEntry(id) {
     const entry = entries.find(e => e.id === id);
-    if (!entry || !confirm('Delete this letter for good?')) return;
+    if (!entry || !(await confirmDialog({ title: 'Delete this letter?', message: 'This cannot be undone.', confirmLabel: 'Delete', danger: true }))) return;
     if (useRemote) {
       const { error } = await supabase.from('journal_entries').delete().eq('id', id);
       if (error) {
-        alert('Could not delete the entry.');
+        toast('Could not delete the letter.', { kind: 'error' });
         return;
       }
     }

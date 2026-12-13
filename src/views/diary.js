@@ -7,6 +7,7 @@ import {
 import { escapeHtml } from '../utils/escapeHtml.js';
 import { renderParagraphs } from '../utils/richText.js';
 import { resizeImage, blobToDataUrl } from '../utils/images.js';
+import { toast, confirmDialog } from '../components/ui.js';
 
 const BUCKET = 'journal-images';
 const STORAGE_ENTRIES_KEY = 'andinu_cache_diary';
@@ -518,11 +519,11 @@ export async function mountDiary(container, navigate) {
 
   async function deleteActive() {
     const e = entries.find(x => x.id === activeId);
-    if (!e || !confirm(`Delete "${e.title}" for good?`)) return;
+    if (!e || !(await confirmDialog({ title: `Delete "${e.title}"?`, message: 'This cannot be undone.', confirmLabel: 'Delete', danger: true }))) return;
     if (useRemote) {
       const { error } = await supabase.from('diary_entries').delete().eq('id', e.id);
       if (error) {
-        alert('Could not delete the story.');
+        toast('Could not delete the story.', { kind: 'error' });
         return;
       }
     }
@@ -577,8 +578,8 @@ export async function mountDiary(container, navigate) {
 
     if (view !== 'edit') return;
 
-    on('#diary-cancel', () => {
-      if (!confirm('Discard your changes to this story?')) return;
+    on('#diary-cancel', async () => {
+      if (!(await confirmDialog({ title: 'Discard your changes?', confirmLabel: 'Discard', danger: true }))) return;
       draft = null;
       view = activeId && entries.some(e => e.id === activeId) ? 'read' : 'list';
       render();

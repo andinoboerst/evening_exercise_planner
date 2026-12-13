@@ -1,32 +1,48 @@
-# AndiNú Night Routine
+# AndiNú
 
-A guided 30-minute floor-mat routine for two: strength, stretching and a 5-minute wind-down. No equipment, only a mat.
-It is one app inside the AndiNú household suite (`/routine`).
+A private household app for two: a shared planner, meal prep with pantry and shopping list, shared lists, a note board, letters and a travel diary. Plain JavaScript with Vite, Supabase for data and sign-in, deployed on Vercel. Installable as a PWA.
 
-## How it works
-- **Library** (`src/routine/library.js`): 36 exercises, each with a spoken cue, an optional partner tip, and tags for what it trains.
-- **Generator** (`src/routine/generator.js`): builds tonight's session from the library. It covers core, glutes, upper body and back in strength, and spine, hips and hamstrings in stretching. It orders exercises to minimise position changes and avoids exercises from recent nights. Plans are seeded by date, so phone and TV show the same plan on the same night. Three lengths: Full (30 min), Short (~20), Wind-down (~10).
-- **Player** (`src/views/routine.js`, `src/routine/session.js`): drift-free timer, built-in text-to-speech coach, bells and countdown beeps, screen wake lock.
-- **Music** (`src/routine/music.js`): starts by itself with the session, dips while the coach speaks, softens per phase and fades out at the end. Tracks are CC0 ambient mixes (Calm Pills by Alaeddin Hallak) streamed from the Internet Archive; generated rain, singing bowls and drone are the offline fallback.
-- **Demonstrations** (`src/routine/media.js`): a still image per exercise, or an optional looping clip. Drop `src/assets/poses/<exercise-id>.png` (ids are in `library.js`) and it is picked up automatically.
-- **History** (`src/routine/store.js`): shared by all devices through the `routine_sessions` table in Supabase (see the migration; the table is open to anyone with the anon key, by design, so the TV needs no login). Cached locally, so it also works offline.
+## Pages
 
-## On the TV
-`/routine` is public, so no sign-in is needed. Open the site in the TV browser and press OK: Start is focused, and a session starts with one press.
-During a session: OK pauses, left/right skip, Back/Esc asks to end.
+| Path | What it does | Code |
+| --- | --- | --- |
+| `/` | Today: tonight's sleep plan and events, tonight's dinner, recent list items and notes | `src/views/dashboard.js` |
+| `/planner` | Week, day and month planner for both of you, sleep and alarms, Google Calendar feed | `src/views/planner/` |
+| `/meals` | Meal prep: week plan, shopping list, pantry with amounts, recipe box | `src/views/meals/` |
+| `/lists` | Shared lists (movies, records, places, anything) | `src/views/lists.js` |
+| `/quotes` | Note board | `src/views/quotes.js` |
+| `/journal` | Letters, including handwriting scans | `src/views/journal.js` |
+| `/diary` | Travel diary | `src/views/diary.js` |
+| `/routine` | Guided evening mat routine. Parked: not in the navigation, still reachable by URL | `src/views/routine.js`, `src/routine/` |
 
-## Adding demo clips (optional, instead of images)
-In `src/routine/media.js`, add to `CLIPS`:
-```js
-'reverse-lunge': { youtube: 'VIDEO_ID', start: 12, end: 24 },  // muted looping section of a YouTube video
-'bird-dog': { src: '/clips/bird-dog.mp4' },                    // or a self-hosted loop in public/clips/
-```
+## Meal prep
 
-## Development
-Apply the database migration once: `supabase db push` (or run `supabase/migrations/20261026120000_create_routine_sessions.sql` in the Supabase SQL editor).
+The meal prep page follows one weekly loop: plan, shop, cook.
+
+- **Week**: the next 7 days, lunch and dinner. A meal can be a recipe or free text ("Eating out"). Cooking extra turns later meals into leftovers. Past meals that were never marked ask "Did you cook it?".
+- **Shop**: "Update from plan" adds what the plan needs minus what the pantry holds, grouped by aisle. Items you add by hand are never removed by an update. Ticking an item adds its amount to the pantry.
+- **Pantry**: amounts per ingredient. Marking a meal cooked subtracts what it used; undo gives it back. Staples (oil, salt, spices, anything starred) are never subtracted.
+- **Recipes**: search, tags, servings (default 2), edit, and a paste box that understands lines like `1 1/2 cups rice` or `3 garlic cloves`.
+
+Code: pure logic in `ingredients.js` (units, parsing, aisles, amounts) and `planning.js` (shopping needs, pantry use, suggestions), both unit tested; data and sync in `store.js`; HTML in `render.js`; events in `index.js`. Changes sync between phones through Supabase realtime.
+
+## Design system
+
+`src/styles/16-design-system.css` holds the shared tokens (colours, spacing, radius, type) and components (`ui-btn`, `ui-input`, `ui-card`, `ui-chip`, `ui-tabs`, `ui-sheet`). Each page sets its own `--app-accent`. Toasts, the confirm dialog and Lucide icons come from `src/components/ui.js`. Fonts: Newsreader for headings, Plus Jakarta Sans for text, Caveat for handwriting.
+
+## Setup
+
+1. Copy `.env.example` to `.env` and fill in the Supabase URL and anon key. Set `VITE_ALLOWED_EMAILS` to your two Google accounts.
+2. Apply the database migrations in `supabase/migrations` with `supabase db push`, or run them in order in the Supabase SQL editor. The latest one (`20261213120000_meal_prep_amounts_and_history.sql`) is needed for the meal prep page.
+3. Run it:
 
 ```bash
 npm install
-npm run dev
-npm run build
+npm run dev     # local dev server
+npm test        # unit tests (Vitest)
+npm run build   # production build in dist/
 ```
+
+Without Supabase settings the app runs in demo mode and keeps data in the browser.
+
+Server routes in `api/` run on Vercel: the planner's calendar feed and alarms (`api/planner`) and the journal handwriting scan (`api/journal/transcribe.js`, needs `GEMINI_API_KEY`).

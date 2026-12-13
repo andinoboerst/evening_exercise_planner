@@ -1,0 +1,111 @@
+/* ==============================================================================
+   DASHBOARD WIDGET: TONIGHT'S SLEEP & LIFE PLAN PREVIEW
+   ============================================================================== */
+.planner-dash-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.planner-preview-sleep {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  background: #FAF7F2;
+  border: 1px solid #EAE5DC;
+  border-radius: 14px;
+}
+.planner-preview-loc {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.planner-preview-loc .loc-emoji {
+  font-size: 1.5rem;
+}
+.planner-preview-loc .loc-name {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #18181B;
+}
+.planner-preview-loc .loc-desc {
+  display: block;
+  font-size: 0.78rem;
+  color: #71717A;
+}
+.planner-preview-times {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+.planner-preview-times .time-chip {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1px solid #E5E0D8;
+  color: #18181B;
+}
+.planner-preview-events {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.planner-preview-events .preview-events-header {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #71717A;
+}
+.planner-mini-event {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 0.84rem;
+}
+.planner-mini-event.event-me {
+  background: #DCFCE7;
+  color: #14532D;
+  border-left: 3px solid #15803D;
+}
+.planner-mini-event.event-her {
+  background: #DBEAFE;
+  color: #1E3A8A;
+  border-left: 3px solid #1D4ED8;
+}
+.planner-mini-event.event-together {
+  background: #FFE4E6;
+  color: #881337;
+  border-left: 3px solid #9F1239;
+}
+.mini-event-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+.mini-event-title {
+  flex: 1;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mini-event-time {
+  font-size: 0.74rem;
+  opacity: 0.85;
+}
+.planner-preview-note {
+  font-size: 0.82rem;
+  color: #71717A;
+  font-style: italic;
+  padding: 4px 2px;
+}

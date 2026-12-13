@@ -1,4 +1,4 @@
-import './style.css';
+import './styles/index.css';
 import { router } from './router.js';
 
 // Launch the AndiNú Unified Modular Monolith Router (exactly once)

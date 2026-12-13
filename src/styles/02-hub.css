@@ -1,0 +1,594 @@
+/* ==============================================================================
+   THEME 1: MAIN HUB & PRIVATE DASHBOARD (/ & /login) -> "WARM EDITORIAL STUDIO"
+   ============================================================================== */
+body.theme-hub {
+  --app-bg: #FAF8F5;
+  --app-surface: #FFFFFF;
+  --app-surface-soft: #F4F1EA;
+  --app-border: #E6E0D5;
+  --app-text: #1C1917;
+  --app-text-muted: #78716C;
+  --app-text-dim: #A8A29E;
+  --app-accent: #C86D51;
+  background-color: #FAF8F5;
+  color: #1C1917;
+  background-image: 
+    radial-gradient(circle at 12% 0%, rgba(200, 109, 81, 0.06) 0%, transparent 55%),
+    radial-gradient(circle at 88% 100%, rgba(217, 119, 6, 0.05) 0%, transparent 50%);
+  background-attachment: fixed;
+}
+
+body.theme-hub #app {
+  max-width: 960px;
+}
+
+/* Hub Dashboard Shell */
+body.theme-hub .dashboard-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+}
+
+/* Hero Banner */
+body.theme-hub .dash-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 28px;
+  border-radius: var(--radius-lg);
+  border: 1px solid #E6E0D5;
+  background: #FFFFFF;
+  box-shadow: 0 4px 24px rgba(28, 25, 23, 0.04);
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+body.theme-hub .dash-hero-content {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+body.theme-hub .dash-logo-wrap {
+  width: 62px;
+  height: 62px;
+  border-radius: var(--radius-md);
+  border: 1px solid #E6E0D5;
+  background: #F4F1EA;
+  box-shadow: 0 4px 14px rgba(200, 109, 81, 0.15);
+  overflow: hidden;
+  padding: 3px;
+  flex-shrink: 0;
+}
+
+body.theme-hub .dash-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: calc(var(--radius-md) - 3px);
+  display: block;
+}
+
+body.theme-hub .dash-names-pill {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #C86D51;
+  background: #FDF3F0;
+  border: 1px solid #F5DCD5;
+  padding: 2px 10px;
+  border-radius: var(--radius-full);
+  margin-bottom: 4px;
+}
+
+body.theme-hub .dash-title {
+  font-family: var(--font-heading);
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: #1C1917;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+body.theme-hub .dash-subtitle {
+  color: #78716C;
+  font-size: 0.88rem;
+  margin-top: 3px;
+}
+
+body.theme-hub .btn-household-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #FAF8F5;
+  border: 1px solid #E6E0D5;
+  color: #78716C;
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 9px 18px;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+body.theme-hub .btn-household-pill:hover {
+  background: #F4F1EA;
+  color: #1C1917;
+  border-color: #D6CEC3;
+  transform: translateY(-1px);
+}
+
+/* 4 Core App Launch Cards */
+body.theme-hub .dash-apps-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+@media (min-width: 680px) {
+  body.theme-hub .dash-apps-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1040px) {
+  body.theme-hub .dash-apps-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+body.theme-hub .app-launch-card {
+  padding: 24px;
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  min-height: 250px;
+}
+
+body.theme-hub .card-badge {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  margin-bottom: 12px;
+}
+
+body.theme-hub .card-icon-wrap {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  margin-bottom: 14px;
+}
+
+body.theme-hub .card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+body.theme-hub .card-title {
+  font-family: var(--font-heading);
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: #1C1917;
+  margin-bottom: 8px;
+}
+
+body.theme-hub .card-desc {
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: #78716C;
+  margin-bottom: 16px;
+  flex: 1;
+}
+
+body.theme-hub .card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 14px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  margin-top: auto;
+}
+
+body.theme-hub .card-arrow {
+  font-size: 1.15rem;
+  transition: transform 0.2s ease;
+}
+
+body.theme-hub .app-launch-card:hover .card-arrow {
+  transform: translateX(4px);
+}
+
+/* Card 1: Nighttime Routine */
+body.theme-hub .card-routine {
+  background: linear-gradient(160deg, #FFFFFF, #F8F7FF);
+  border: 1px solid rgba(99, 102, 241, 0.22);
+  box-shadow: 0 4px 18px rgba(99, 102, 241, 0.07);
+}
+body.theme-hub .card-routine:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(99, 102, 241, 0.16);
+  border-color: #6366F1;
+}
+body.theme-hub .card-routine .card-badge {
+  background: #EEF2FF;
+  color: #4F46E5;
+}
+body.theme-hub .card-routine .card-icon-wrap {
+  background: #EEF2FF;
+  border: 1px solid #C7D2FE;
+}
+body.theme-hub .card-routine .card-footer {
+  border-top: 1px solid rgba(99, 102, 241, 0.15);
+  color: #4F46E5;
+}
+
+/* Card 2: Meal Prep & Kitchen */
+body.theme-hub .card-meals {
+  background: linear-gradient(160deg, #FFFFFF, #F4F9F5);
+  border: 1px solid rgba(45, 90, 67, 0.22);
+  box-shadow: 0 4px 18px rgba(45, 90, 67, 0.07);
+}
+body.theme-hub .card-meals:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(45, 90, 67, 0.16);
+  border-color: #2D5A43;
+}
+body.theme-hub .card-meals .card-badge {
+  background: #EAF3ED;
+  color: #2D5A43;
+}
+body.theme-hub .card-meals .card-icon-wrap {
+  background: #EAF3ED;
+  border: 1px solid #C2DEC9;
+}
+body.theme-hub .card-meals .card-footer {
+  border-top: 1px solid rgba(45, 90, 67, 0.15);
+  color: #2D5A43;
+}
+
+/* Card 3: Our Shared Lists */
+body.theme-hub .card-lists {
+  background: linear-gradient(160deg, #FFFFFF, #F6F9FF);
+  border: 1px solid rgba(37, 99, 235, 0.22);
+  box-shadow: 0 4px 18px rgba(37, 99, 235, 0.07);
+}
+body.theme-hub .card-lists:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(37, 99, 235, 0.16);
+  border-color: #2563EB;
+}
+body.theme-hub .card-lists .card-badge {
+  background: #EFF6FF;
+  color: #2563EB;
+}
+body.theme-hub .card-lists .card-icon-wrap {
+  background: #EFF6FF;
+  border: 1px solid #BFDBFE;
+}
+body.theme-hub .card-lists .card-footer {
+  border-top: 1px solid rgba(37, 99, 235, 0.15);
+  color: #2563EB;
+}
+
+/* Card 4: Fridge & Mirror Quotes */
+body.theme-hub .card-quotes {
+  background: linear-gradient(160deg, #FFFFFF, #FFFDF5);
+  border: 1px solid rgba(217, 119, 6, 0.22);
+  box-shadow: 0 4px 18px rgba(217, 119, 6, 0.07);
+}
+body.theme-hub .card-quotes:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(217, 119, 6, 0.16);
+  border-color: #D97706;
+}
+body.theme-hub .card-quotes .card-badge {
+  background: #FEF3C7;
+  color: #B45309;
+}
+body.theme-hub .card-quotes .card-icon-wrap {
+  background: #FEF3C7;
+  border: 1px solid #FDE68A;
+}
+body.theme-hub .card-quotes .card-footer {
+  border-top: 1px solid rgba(217, 119, 6, 0.15);
+  color: #D97706;
+}
+
+/* Card 5: Couples Life, Sleep & Schedule Planner */
+body.theme-hub .card-planner {
+  background: linear-gradient(160deg, #FFFFFF, #FBF9F5);
+  border: 1px solid rgba(21, 128, 61, 0.22);
+  box-shadow: 0 4px 18px rgba(21, 128, 61, 0.07);
+}
+body.theme-hub .card-planner:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(21, 128, 61, 0.16);
+  border-color: #15803D;
+}
+body.theme-hub .card-planner .card-badge {
+  background: #DCFCE7;
+  color: #15803D;
+}
+body.theme-hub .card-planner .card-icon-wrap {
+  background: #DCFCE7;
+  border: 1px solid #BBF7D0;
+}
+body.theme-hub .card-planner .card-footer {
+  border-top: 1px solid rgba(21, 128, 61, 0.15);
+  color: #15803D;
+}
+
+/* Hub Summary Widgets */
+body.theme-hub .dash-widgets-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+@media (min-width: 680px) {
+  body.theme-hub .dash-widgets-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 1040px) {
+  body.theme-hub .dash-widgets-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Dashboard Quote Preview Widget */
+.dash-quote-preview {
+  padding: 16px 18px;
+  border-radius: 14px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: transform 0.2s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+.dash-quote-preview:hover {
+  transform: translateY(-2px);
+}
+.dash-quote-magnet {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+.dash-quote-text {
+  font-family: 'Caveat', cursive, sans-serif;
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #1E293B;
+  margin: 0;
+}
+.dash-quote-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: #64748B;
+  font-weight: 500;
+  margin-top: 4px;
+}
+.dash-quote-author {
+  font-weight: 700;
+  color: #0F172A;
+  font-family: 'Caveat', cursive, sans-serif;
+  font-size: 0.95rem;
+}
+.dash-quote-loc {
+  font-size: 0.75rem;
+  background: rgba(255, 255, 255, 0.7);
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+body.theme-hub .dash-widget {
+  padding: 22px;
+  border-radius: var(--radius-lg);
+  border: 1px solid #E6E0D5;
+  background: #FFFFFF;
+  box-shadow: 0 4px 18px rgba(28, 25, 23, 0.03);
+}
+
+body.theme-hub .widget-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+body.theme-hub .widget-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+body.theme-hub .widget-icon {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+body.theme-hub .widget-title {
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #1C1917;
+}
+
+body.theme-hub .widget-link {
+  color: #C86D51;
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+body.theme-hub .widget-link:hover {
+  text-decoration: underline;
+}
+
+body.theme-hub .meal-preview-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 18px;
+  background: #FAF8F5;
+  border: 1px solid #E6E0D5;
+  border-radius: var(--radius-md);
+  gap: 12px;
+}
+
+body.theme-hub .meal-preview-title {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: #1C1917;
+  margin-bottom: 4px;
+}
+
+body.theme-hub .meal-preview-meta {
+  font-size: 0.82rem;
+  color: #78716C;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+body.theme-hub .meal-preview-status {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+}
+
+body.theme-hub .status-planned {
+  background: #FDF3F0;
+  color: #C86D51;
+  border: 1px solid #F5DCD5;
+}
+
+body.theme-hub .status-cooked {
+  background: #EBF5EF;
+  color: #2D5A43;
+  border: 1px solid #CCE3D3;
+}
+
+body.theme-hub .recent-list-items {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+body.theme-hub .recent-item-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: #FAF8F5;
+  border: 1px solid #E6E0D5;
+  border-radius: var(--radius-sm);
+  color: #1C1917;
+}
+
+body.theme-hub .item-cat-icon {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+body.theme-hub .item-title {
+  flex: 1;
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+body.theme-hub .item-title.completed {
+  text-decoration: line-through;
+  color: #A8A29E;
+}
+
+body.theme-hub .item-cat-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #78716C;
+  background: #F2EFE9;
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+}
+
+/* Hub Login Screen */
+body.theme-hub .login-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 80vh;
+  width: 100%;
+}
+
+body.theme-hub .login-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 40px 32px;
+  border-radius: var(--radius-lg);
+  border: 1px solid #E6E0D5;
+  background: #FFFFFF;
+  text-align: center;
+  box-shadow: 0 10px 40px rgba(28, 25, 23, 0.06);
+}
+
+body.theme-hub .login-logo-wrap {
+  width: 76px;
+  height: 76px;
+  border-radius: var(--radius-lg);
+  background: #FDF3F0;
+  border: 1px solid #F5DCD5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px auto;
+  box-shadow: 0 6px 20px rgba(200, 109, 81, 0.15);
+  overflow: hidden;
+  padding: 4px;
+}
+
+body.theme-hub .login-title {
+  font-family: var(--font-heading);
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #1C1917;
+}
+
+body.theme-hub .login-subtitle {
+  color: #78716C;
+  font-size: 0.88rem;
+  margin-top: 4px;
+}
+
+body.theme-hub .login-desc {
+  color: #78716C;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  margin: 24px 0 20px 0;
+}
