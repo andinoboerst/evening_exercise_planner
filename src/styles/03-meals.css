@@ -198,3 +198,30 @@ body.theme-meals #app { max-width: 1120px; }
 .mp-ing-edit .ui-input { padding: 8px 10px; }
 .mp-tabs { max-width: 560px; }
 .mp-paste[hidden] { display: none; }
+
+/* Recipe categories */
+.mp-catbar .mp-cat { text-transform: none; }
+.mp-recipe-groups { display: flex; flex-direction: column; gap: 20px; }
+.mp-group-count { font-weight: 600; color: var(--ui-dim); margin-left: 4px; }
+
+/* Add a recipe to a day */
+.mp-recipe-wrap { position: relative; display: flex; }
+.mp-recipe-wrap .mp-recipe { flex: 1; padding-right: 56px; }
+.mp-recipe-plan { position: absolute; top: 8px; right: 8px; color: var(--app-accent); }
+.mp-assign { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+.mp-assign-day { display: grid; grid-template-columns: 96px 1fr; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--ui-border); }
+.mp-assign-date { display: flex; flex-direction: column; gap: 2px; }
+.mp-assign-date span { font-size: 0.8rem; color: var(--ui-muted); }
+.mp-assign-slots { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.mp-assign-slot {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; min-height: 56px;
+  padding: 8px 10px; border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface); color: var(--ui-text); font: inherit; text-align: left; cursor: pointer;
+}
+.mp-assign-slot:hover { border-color: var(--app-accent); }
+.mp-assign-label { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; font-size: 0.86rem; }
+.mp-assign-what { font-size: 0.78rem; color: var(--ui-muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mp-assign-slot.is-taken .mp-assign-what { color: var(--ui-text); }
+.mp-assign-slot.is-on { background: var(--app-accent); border-color: var(--app-accent); color: #fff; }
+.mp-assign-slot.is-on .mp-assign-what { color: rgba(255, 255, 255, 0.85); }
+@media (max-width: 380px) { .mp-assign-day { grid-template-columns: 1fr; gap: 6px; } }

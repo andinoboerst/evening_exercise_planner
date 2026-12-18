@@ -160,6 +160,23 @@ describe('meal store with Supabase', () => {
     expect(store.state.pantry).toHaveLength(0);
   });
 
+  it('saves a recipe category, matching built-in names and guessing when left empty', async () => {
+    const { store, recipe } = await storeWithPasta();
+    expect(db.recipes.find(r => r.id === recipe.id).category).toBe('Pasta & noodles');
+    await store.saveRecipe({ ...recipe, category: 'soups & STEWS' });
+    expect(db.recipes.find(r => r.id === recipe.id).category).toBe('Soups & stews');
+    await store.saveRecipe({ ...recipe, category: 'Date night' });
+    expect(db.recipes.find(r => r.id === recipe.id).category).toBe('Date night');
+  });
+
+  it('plans a recipe on a chosen day straight from the recipe box', async () => {
+    const { store, recipe } = await storeWithPasta();
+    const day = addDays(todayISO(), 2);
+    await store.setMeal(day, 'lunch', { recipe_id: recipe.id });
+    expect(db.meal_plan_days).toHaveLength(1);
+    expect(db.meal_plan_days[0]).toMatchObject({ meal_date: day, slot_type: 'lunch', recipe_id: recipe.id });
+  });
+
   it('never re-adds starter recipes on its own', async () => {
     const store = await createMealStore();
     expect(store.state.recipes).toEqual([]);

@@ -22,9 +22,9 @@ The meal prep page follows one weekly loop: plan, shop, cook.
 - **Week**: the next 7 days, lunch and dinner. A meal can be a recipe or free text ("Eating out"). Cooking extra turns later meals into leftovers. Past meals that were never marked ask "Did you cook it?".
 - **Shop**: "Update from plan" adds what the plan needs minus what the pantry holds, grouped by aisle. Items you add by hand are never removed by an update. Ticking an item adds its amount to the pantry.
 - **Pantry**: amounts per ingredient. Marking a meal cooked subtracts what it used; undo gives it back. Staples (oil, salt, spices, anything starred) are never subtracted.
-- **Recipes**: search, tags, servings (default 2), edit, and a paste box that understands lines like `1 1/2 cups rice` or `3 garlic cloves`.
+- **Recipes**: grouped by category (Pasta & noodles, Soups & stews, your own ones), search, tags, servings (default 2), edit, and a paste box that understands lines like `1 1/2 cups rice` or `3 garlic cloves`. The calendar button on a recipe (or "Add to a day" inside it) puts it on any lunch or dinner of the coming week.
 
-Code: pure logic in `ingredients.js` (units, parsing, aisles, amounts) and `planning.js` (shopping needs, pantry use, suggestions), both unit tested; data and sync in `store.js`; HTML in `render.js`; events in `index.js`. Changes sync between phones through Supabase realtime.
+Code: pure logic in `ingredients.js` (units, parsing, aisles, amounts), `recipeCategories.js` (recipe categories and the guess for old recipes) and `planning.js` (shopping needs, pantry use, suggestions), both unit tested; data and sync in `store.js`; HTML in `render.js`; events in `index.js`. Changes sync between phones through Supabase realtime.
 
 ## Design system
 
@@ -33,7 +33,7 @@ Code: pure logic in `ingredients.js` (units, parsing, aisles, amounts) and `plan
 ## Setup
 
 1. Copy `.env.example` to `.env` and fill in the Supabase URL and anon key. Set `VITE_ALLOWED_EMAILS` to your two Google accounts.
-2. Apply the database migrations in `supabase/migrations` with `supabase db push`, or run them in order in the Supabase SQL editor. The latest one (`20261213120000_meal_prep_amounts_and_history.sql`) is needed for the meal prep page.
+2. Apply the database migrations in `supabase/migrations` with `supabase db push`, or run them in order in the Supabase SQL editor. The latest ones (`20261213120000_meal_prep_amounts_and_history.sql` and `20261218120000_add_recipe_categories.sql`) are needed for the meal prep page.
 3. Run it:
 
 ```bash
