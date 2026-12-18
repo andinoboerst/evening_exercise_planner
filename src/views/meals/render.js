@@ -2,7 +2,7 @@
 // events are wired in index.js through data-action attributes.
 import {
   Sun, Moon, Plus, Check, Clock, ShoppingCart, Search, X, Trash2, Pencil, Sparkles,
-  Share2, Utensils, Users, Repeat, Star, CircleHelp, ListPlus, Refrigerator, BookOpen
+  Share2, Utensils, Users, Repeat, Star, CircleHelp, ListPlus, Refrigerator, BookOpen, CalendarPlus, Tag
 } from 'lucide';
 import { icon } from '../../components/ui.js';
 import { escapeHtml as esc } from '../../utils/escapeHtml.js';
@@ -12,6 +12,7 @@ import {
 import {
   SLOTS, SLOT_LABEL, entryAt, isLinked, linkedTo, portionsOf, parseISO, addDays, pantryCoverage, leftoverTargets
 } from './planning.js';
+import { recipeCategoryOf, usedRecipeCategories, groupByRecipeCategory, categoryChoices } from './recipeCategories.js';
 
 // ---------------------------------------------------------------------------
 // Small helpers
@@ -33,6 +34,7 @@ function sinceLabel(date, today) {
 }
 
 const chip = (text, cls = '') => `<span class="ui-chip ${cls}">${text}</span>`;
+const categoryChip = (r) => chip(`${icon(Tag, { size: 13 })}${esc(recipeCategoryOf(r))}`);
 const timeChip = (r) => (r?.prep_time_minutes ? chip(`${icon(Clock, { size: 13 })}${esc(r.prep_time_minutes)} min`) : '');
 
 function coverageChip(recipe, pantry) {
@@ -287,12 +289,14 @@ export function lowStock(needs, pantry) {
 // ---------------------------------------------------------------------------
 // Recipes
 // ---------------------------------------------------------------------------
-export function filterRecipes(list, query, tag) {
+export function filterRecipes(list, query, tag, category = '') {
   const q = query.trim().toLowerCase();
   return list.filter(r => {
     if (tag && !(r.tags || []).includes(tag)) return false;
+    if (category && recipeCategoryOf(r) !== category) return false;
     if (!q) return true;
     return r.title.toLowerCase().includes(q)
+      || recipeCategoryOf(r).toLowerCase().includes(q)
       || (r.tags || []).some(t => t.includes(q))
       || (r.recipe_ingredients || []).some(i => i.ingredient_name.toLowerCase().includes(q));
   });
@@ -304,6 +308,15 @@ export function topTags(recipes, n = 8) {
   return [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, n).map(([t]) => t);
 }
 
+function categoryFilter(recipes, active, action) {
+  const cats = usedRecipeCategories(recipes);
+  if (cats.length < 2) return '';
+  const btn = (value, label) => `<button class="mp-tag mp-cat ${active === value ? 'active' : ''}" data-action="${action}" data-category="${esc(value)}" aria-pressed="${active === value}">${esc(label)}</button>`;
+  return `<div class="mp-tagbar mp-catbar" role="group" aria-label="Filter by category">
+    ${btn('', 'All')}${cats.map(c => btn(c, c)).join('')}
+  </div>`;
+}
+
 function tagFilter(tags, active, action) {
   if (!tags.length) return '';
   return `<div class="mp-tagbar" role="group" aria-label="Filter by tag">
@@ -311,16 +324,35 @@ function tagFilter(tags, active, action) {
   </div>`;
 }
 
+function plannedLabel(vm, recipeId) {
+  const next = vm.dates
+    .flatMap(d => SLOTS.map(s => ({ d, s, e: entryAt(vm.entries, d, s) })))
+    .find(x => x.e && x.e.recipe_id === recipeId && !isLinked(x.e));
+  return next ? `Planned ${slotName(next.d, next.s, vm.today).replace(/^\w/, c => c.toLowerCase())}` : '';
+}
+
+function recipeCard(vm, r) {
+  const planned = plannedLabel(vm, r.id);
+  return `
+    <div class="mp-recipe-wrap">
+      <button class="mp-recipe ui-card" data-action="view-recipe" data-id="${r.id}">
+        <span class="mp-recipe-title">${esc(r.title)}</span>
+        ${r.description ? `<span class="mp-recipe-desc">${esc(r.description)}</span>` : ''}
+        <span class="mp-meta">${timeChip(r)}${chip(`${icon(Users, { size: 13 })}${esc(r.servings || 2)}`)}${coverageChip(r, vm.pantry)}</span>
+        <span class="mp-recipe-foot">${esc(planned || sinceLabel(vm.lastCooked.get(r.id), vm.today))}</span>
+      </button>
+      <button class="ui-icon-btn mp-recipe-plan" data-action="plan-recipe" data-id="${r.id}" aria-label="Add ${esc(r.title)} to a day" title="Add to a day">${icon(CalendarPlus, { size: 18 })}</button>
+    </div>`;
+}
+
 export function renderRecipeCards(vm) {
-  const list = filterRecipes(vm.recipeList, vm.recipeQuery, vm.recipeTag);
-  if (!list.length) return emptyState('No recipes match', 'Try another word or tag.');
-  return list.map(r => `
-    <button class="mp-recipe ui-card" data-action="view-recipe" data-id="${r.id}">
-      <span class="mp-recipe-title">${esc(r.title)}</span>
-      ${r.description ? `<span class="mp-recipe-desc">${esc(r.description)}</span>` : ''}
-      <span class="mp-meta">${timeChip(r)}${chip(`${icon(Users, { size: 13 })}${esc(r.servings || 2)}`)}${coverageChip(r, vm.pantry)}</span>
-      <span class="mp-recipe-foot">${esc(sinceLabel(vm.lastCooked.get(r.id), vm.today))}</span>
-    </button>`).join('');
+  const list = filterRecipes(vm.recipeList, vm.recipeQuery, vm.recipeTag, vm.recipeCategory);
+  if (!list.length) return emptyState('No recipes match', 'Try another word, tag or category.');
+  return groupByRecipeCategory(list).map(([category, recipes]) => `
+    <section class="mp-group">
+      <h3 class="mp-group-title">${esc(category)} <span class="mp-group-count">${recipes.length}</span></h3>
+      <div class="mp-recipes">${recipes.map(r => recipeCard(vm, r)).join('')}</div>
+    </section>`).join('');
 }
 
 function renderRecipes(vm) {
@@ -337,8 +369,9 @@ function renderRecipes(vm) {
       </div>
       <button class="ui-btn ui-btn-primary" data-action="new-recipe">${icon(Plus, { size: 18 })}New</button>
     </section>
+    ${categoryFilter(vm.recipeList, vm.recipeCategory, 'recipe-cat')}
     ${tagFilter(topTags(vm.recipeList), vm.recipeTag, 'recipe-tag')}
-    <div class="mp-recipes" data-region="recipe-cards">${renderRecipeCards(vm)}</div>`;
+    <div class="mp-recipe-groups" data-region="recipe-cards">${renderRecipeCards(vm)}</div>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -367,17 +400,18 @@ export function renderSheet(vm) {
     case 'recipe': return recipeSheet(vm, s);
     case 'edit-recipe': return recipeEditor(vm, s);
     case 'edit-item': return itemEditor(vm, s);
+    case 'assign': return assignSheet(vm, s);
     default: return '';
   }
 }
 
 export function renderPickerList(vm, s) {
   const ranked = vm.rank(s.slot).map(x => x.recipe);
-  const list = filterRecipes(ranked, s.query || '', s.tag || '');
+  const list = filterRecipes(ranked, s.query || '', s.tag || '', s.category || '');
   if (!list.length) return `<p class="mp-hint">No recipes match.</p>`;
   return list.map((r, i) => `
     <button class="mp-pick" data-action="choose" data-id="${r.id}">
-      <span class="mp-pick-title">${esc(r.title)}${!s.query && !s.tag && i < 3 ? ` ${chip('Suggested', 'accent')}` : ''}</span>
+      <span class="mp-pick-title">${esc(r.title)}${!s.query && !s.tag && !s.category && i < 3 ? ` ${chip('Suggested', 'accent')}` : ''}</span>
       <span class="mp-meta">${timeChip(r)}${coverageChip(r, vm.pantry)}${chip(esc(sinceLabel(vm.lastCooked.get(r.id), vm.today)))}</span>
     </button>`).join('');
 }
@@ -389,6 +423,7 @@ function pickerSheet(vm, s) {
       ${icon(Search, { size: 18 })}
       <input class="ui-input" type="search" data-input="picker-query" value="${esc(s.query || '')}" placeholder="Search recipes or ingredients" aria-label="Search recipes" />
     </div>
+    ${categoryFilter(vm.recipeList, s.category || '', 'picker-cat')}
     ${tagFilter(topTags(vm.recipeList), s.tag, 'picker-tag')}
     <div class="mp-picks" data-region="picker-list">${renderPickerList(vm, s)}</div>
     <form class="mp-free" data-form="free-meal">
@@ -488,12 +523,13 @@ function recipeSheet(vm, s) {
     title: r.title,
     body: `
       ${r.description ? `<p class="mp-lead">${esc(r.description)}</p>` : ''}
-      <div class="mp-meta">${timeChip(r)}${chip(`${icon(Users, { size: 13 })}Serves ${esc(r.servings || 2)}`)}${(r.tags || []).map(t => chip(esc(t))).join('')}</div>
+      <div class="mp-meta">${categoryChip(r)}${timeChip(r)}${chip(`${icon(Users, { size: 13 })}Serves ${esc(r.servings || 2)}`)}${(r.tags || []).map(t => chip(esc(t))).join('')}</div>
       <h3 class="mp-h">Ingredients</h3>
       ${ingredientList(vm, r, 1)}
       ${steps(r)}`,
     foot: `<button class="ui-btn ui-btn-ghost" data-action="delete-recipe" data-id="${r.id}" aria-label="Delete recipe">${icon(Trash2, { size: 18 })}</button>
-           <button class="ui-btn ui-btn-primary" data-action="edit-recipe" data-id="${r.id}">${icon(Pencil, { size: 18 })}Edit</button>`
+           <button class="ui-btn ui-btn-secondary" data-action="edit-recipe" data-id="${r.id}">${icon(Pencil, { size: 18 })}Edit</button>
+           <button class="ui-btn ui-btn-primary" data-action="plan-recipe" data-id="${r.id}">${icon(CalendarPlus, { size: 18 })}Add to a day</button>`
   });
 }
 
@@ -521,6 +557,9 @@ function recipeEditor(vm, s) {
           <div><label class="ui-label" for="rf-time">Minutes</label><input id="rf-time" class="ui-input" name="time" inputmode="numeric" value="${esc(r?.prep_time_minutes ?? 30)}" /></div>
           <div><label class="ui-label" for="rf-servings">Serves</label><input id="rf-servings" class="ui-input" name="servings" inputmode="numeric" value="${esc(r?.servings ?? 2)}" /></div>
         </div>
+        <label class="ui-label" for="rf-category">Category</label>
+        <input id="rf-category" class="ui-input" name="category" list="mp-recipe-categories" value="${esc(r ? recipeCategoryOf(r) : '')}" placeholder="e.g. Pasta & noodles" autocomplete="off" />
+        <datalist id="mp-recipe-categories">${categoryChoices(vm.recipeList).map(c => `<option value="${esc(c)}"></option>`).join('')}</datalist>
         <label class="ui-label" for="rf-tags">Tags</label>
         <input id="rf-tags" class="ui-input" name="tags" value="${esc((r?.tags || []).join(', '))}" placeholder="quick, pasta, vegetarian" />
         <label class="ui-label" for="rf-desc">Short description</label>
@@ -567,5 +606,40 @@ function itemEditor(vm, s) {
       </form>`,
     foot: `<button class="ui-btn ui-btn-secondary" data-action="close-sheet">Cancel</button>
            <button class="ui-btn ui-btn-primary" type="submit" form="mp-item-form">Save</button>`
+  });
+}
+
+// Put a recipe on one or more days of the coming week, from the recipe box.
+function assignSheet(vm, s) {
+  const r = vm.recipes.get(s.id);
+  if (!r) return '';
+  const slotButton = (date, slot) => {
+    const e = entryAt(vm.entries, date, slot);
+    const mine = e && e.recipe_id === r.id && !isLinked(e);
+    const other = e && !mine && (e.recipe_id || e.custom_meal_title);
+    const what = other
+      ? (isLinked(e) ? `Leftovers: ${vm.recipes.get(e.recipe_id)?.title || 'meal'}` : (vm.recipes.get(e.recipe_id)?.title || e.custom_meal_title))
+      : mine ? 'Planned' : 'Free';
+    return `
+      <button class="mp-assign-slot ${mine ? 'is-on' : ''} ${other ? 'is-taken' : ''}" data-action="assign" data-date="${date}" data-slot="${slot}" aria-pressed="${Boolean(mine)}"
+        aria-label="${esc(slotName(date, slot, vm.today))}: ${esc(what)}">
+        <span class="mp-assign-label">${mine ? icon(Check, { size: 16 }) : icon(SLOT_ICON[slot], { size: 16 })}${SLOT_LABEL[slot]}</span>
+        <span class="mp-assign-what">${esc(what)}</span>
+      </button>`;
+  };
+  return sheet({
+    kicker: 'Add to a day',
+    title: r.title,
+    body: `
+      <p class="mp-hint">Tap a meal to plan it. Tap it again to take it off. A meal that is already planned is replaced.</p>
+      <div class="mp-assign">
+        ${vm.dates.map(d => `
+          <div class="mp-assign-day">
+            <div class="mp-assign-date"><strong>${esc(dayTitle(d, vm.today))}</strong><span>${esc(shortDate(d))}</span></div>
+            <div class="mp-assign-slots">${SLOTS.map(slot => slotButton(d, slot)).join('')}</div>
+          </div>`).join('')}
+      </div>`,
+    foot: `<button class="ui-btn ui-btn-secondary" data-action="view-recipe" data-id="${r.id}">Back to recipe</button>
+           <button class="ui-btn ui-btn-primary" data-action="close-sheet">Done</button>`
   });
 }

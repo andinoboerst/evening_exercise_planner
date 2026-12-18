@@ -22,6 +22,7 @@ export async function mountMeals(container) {
     sheet: null,
     recipeQuery: '',
     recipeTag: '',
+    recipeCategory: '',
     shopMode: false,
     busy: false
   };
@@ -116,6 +117,33 @@ export async function mountMeals(container) {
     return store.setLeftovers(source, [...current, { date, slot }], { overwrite: true });
   }
 
+  /** From the recipe box: put a recipe in a slot, or take it off again if it is already there. */
+  async function assignRecipe(recipeId, date, slot) {
+    const recipe = store.recipeById().get(recipeId);
+    if (!recipe) return;
+    const where = slotName(date, slot, today);
+    const inSentence = where.replace(/^(Today|Tomorrow)/, w => w.toLowerCase());
+    const e = entryAt(state.entries, date, slot);
+    if (e && e.recipe_id === recipeId && !isLinked(e)) {
+      if (linkedTo(state.entries, e).length) {
+        const ok = await confirmDialog({ title: `Take it off ${inSentence}?`, message: 'Its leftovers are removed too.', confirmLabel: 'Remove', danger: true });
+        if (!ok) return;
+      }
+      if (await store.clearMeal(date, slot)) toast(`Taken off ${inSentence}.`);
+      return;
+    }
+    if (e && (e.recipe_id || e.custom_meal_title)) {
+      const current = store.recipeById().get(e.recipe_id)?.title || e.custom_meal_title;
+      const ok = await confirmDialog({
+        title: `Replace ${current}?`,
+        message: `${where} already has ${isLinked(e) ? 'leftovers of ' : ''}${current}. ${recipe.title} takes its place.`,
+        confirmLabel: 'Replace'
+      });
+      if (!ok) return;
+    }
+    if (await store.setMeal(date, slot, { recipe_id: recipeId })) toast(`${recipe.title} planned for ${inSentence}.`);
+  }
+
   async function shareList() {
     const open = state.shopping.filter(s => !s.is_checked);
     const byAisle = new Map(CATEGORIES.map(c => [c, []]));
@@ -140,6 +168,7 @@ export async function mountMeals(container) {
       title: form.title.value,
       prep_time_minutes: form.time.value,
       servings: form.servings.value,
+      category: form.category.value,
       tags: form.tags.value.split(','),
       description: form.description.value,
       instructions: form.instructions.value,
@@ -149,11 +178,15 @@ export async function mountMeals(container) {
 
   const handlers = {
     tab: (el) => { ui.tab = el.dataset.tab; sessionStorage.setItem(TAB_KEY, ui.tab); ui.sheet = null; render(); window.scrollTo(0, 0); },
-    pick: (el) => openSheet({ type: 'picker', date: el.dataset.date, slot: el.dataset.slot, query: '', tag: '' }),
+    pick: (el) => openSheet({ type: 'picker', date: el.dataset.date, slot: el.dataset.slot, query: '', tag: '', category: '' }),
     'open-meal': (el) => openSheet({ type: 'meal', date: el.dataset.date, slot: el.dataset.slot }),
     'close-sheet': () => closeSheet(),
     'close-sheet-backdrop': (el, e) => { if (e.target === el) closeSheet(); },
     'picker-tag': (el) => { ui.sheet.tag = ui.sheet.tag === el.dataset.tag ? '' : el.dataset.tag; render(); },
+    'picker-cat': (el) => { ui.sheet.category = el.dataset.category; render(); },
+    'recipe-cat': (el) => { ui.recipeCategory = el.dataset.category; render(); },
+    'plan-recipe': (el) => openSheet({ type: 'assign', id: el.dataset.id }),
+    assign: (el) => run(() => assignRecipe(ui.sheet.id, el.dataset.date, el.dataset.slot)),
     'recipe-tag': (el) => { ui.recipeTag = ui.recipeTag === el.dataset.tag ? '' : el.dataset.tag; render(); },
     choose: (el) => run(async () => {
       const { date, slot } = ui.sheet;

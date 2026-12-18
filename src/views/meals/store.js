@@ -7,6 +7,7 @@ import {
   computeNeeds, buildShoppingList, ingredientsUsed, planConsumption, planRestock, autoPlan as autoPlanPicks
 } from './planning.js';
 import { STARTER_RECIPES } from './starterRecipes.js';
+import { normalizeRecipeCategory, guessRecipeCategory } from './recipeCategories.js';
 
 const LOCAL_KEY = 'andinu_meals_v4';
 const HISTORY_DAYS = 14; // past days loaded, for the "did you cook it?" question
@@ -524,9 +525,11 @@ export async function createMealStore() {
       prep_time_minutes: Math.max(1, Math.round(toNumber(input.prep_time_minutes, 30))),
       servings: Math.max(1, Math.round(toNumber(input.servings, 2))),
       tags: (input.tags || []).map(t => String(t).trim().toLowerCase()).filter(Boolean),
+      category: null,
       image_url: input.image_url ?? existing?.image_url ?? null,
       recipe_ingredients: (input.recipe_ingredients || []).filter(i => String(i.ingredient_name || '').trim()).map(i => ingredientRow(i, id))
     };
+    recipe.category = normalizeRecipeCategory(input.category) || guessRecipeCategory(recipe);
     if (existing) Object.assign(existing, recipe);
     else state.recipes.push(recipe);
     state.recipes.sort((a, b) => a.title.localeCompare(b.title));
