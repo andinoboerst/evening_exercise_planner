@@ -116,12 +116,11 @@ describe('WhatsApp text', () => {
     groups: [{ heading: 'Today', items: ['Dinner: Pasta'] }, { heading: 'Tomorrow', items: ['Lunch: Salad'] }]
   };
 
-  it('greets the partner, lists the items and links the page', () => {
-    const text = messageFor(card, { me: 'Andino', origin: 'https://andinu.cc' });
+  it('starts with Hola amor, lists the items and links the page', () => {
+    const text = messageFor(card, { origin: 'https://andinu.cc' });
     expect(text.split('\n')).toEqual([
-      'Hey Núria 💗 here’s what’s cooking 🍲', '', '• Today: Dinner: Pasta', '• Tomorrow: Lunch: Salad', '', 'https://andinu.cc/meals'
+      'Hola amor! 🩵 Here’s what’s cooking 🍲', '', '• Today: Dinner: Pasta', '• Tomorrow: Lunch: Salad', '', 'https://andinu.cc/meals'
     ]);
-    expect(messageFor(card, { me: 'Núria' })).toMatch(/^Hey Andino 🧉/);
   });
 
   it('shortens long lists', () => {

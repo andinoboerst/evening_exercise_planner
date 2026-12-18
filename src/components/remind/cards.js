@@ -194,10 +194,12 @@ export function homeCards({ tonightMeal = null, events = [], sleep = null, lates
 // ---------------------------------------------------------------------------
 // WhatsApp text and link
 // ---------------------------------------------------------------------------
+export const GREETING = 'Hola amor! 🩵';
+
 /** The text that goes with the picture (and on its own for "text only"). */
-export function messageFor(card, { me = 'Andino', origin = '', maxLines = 8 } = {}) {
-  const partner = PEOPLE[partnerOf(me)];
-  const lines = [`Hey ${partner.name} ${partner.emoji} ${card.intro}`];
+export function messageFor(card, { origin = '', maxLines = 8 } = {}) {
+  const intro = card.intro.charAt(0).toUpperCase() + card.intro.slice(1);
+  const lines = [`${GREETING} ${intro}`];
   const items = card.groups.flatMap(g => g.items.map(i => (card.groups.length > 1 ? `${g.heading}: ${i}` : i)));
   if (items.length) {
     lines.push('');

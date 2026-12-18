@@ -101,7 +101,7 @@ async function open() {
       b.classList.toggle('accent', on);
       b.setAttribute('aria-checked', String(on));
     });
-    textEl.value = messageFor(card, { me, origin });
+    textEl.value = messageFor(card, { origin });
     const token = ++state.token;
     state.blob = null;
     preview.innerHTML = '<p class="remind-loading">Drawing the picture…</p>';
