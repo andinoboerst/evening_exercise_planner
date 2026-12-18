@@ -6,6 +6,8 @@ import {
 } from '../services/supabase.js';
 import { toast, confirmDialog } from '../components/ui.js';
 import { escapeHtml } from '../utils/escapeHtml.js';
+import { remindButton, setRemindSource } from '../components/remindPartner.js';
+import { listCards } from '../components/remind/cards.js';
 
 export async function mountLists(container, navigate) {
   const household = await getActiveHousehold();
@@ -15,6 +17,7 @@ export async function mountLists(container, navigate) {
   let filter = 'all'; // 'all', 'todo', 'completed'
   let categoryModal = null; // null | 'new' | 'edit'
   let editingItemId = null;
+  setRemindSource(() => listCards({ categories, items }));
 
   // Stamp shown on completed items. Per-category and editable; defaults are generic.
   function completedLabel(cat) {
@@ -133,9 +136,12 @@ export async function mountLists(container, navigate) {
               <p class="view-subtitle">Shared wishlists, watchlists & collections</p>
             </div>
           </div>
-          <button id="btn-new-category" class="btn-secondary-sm">
-            <span>➕</span> New Category
-          </button>
+          <div class="remind-actions">
+            ${remindButton()}
+            <button id="btn-new-category" class="btn-secondary-sm">
+              <span>➕</span> New Category
+            </button>
+          </div>
         </div>
 
         <!-- Category Horizontal Tabs -->

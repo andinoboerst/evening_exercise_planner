@@ -1,0 +1,46 @@
+/* ==============================================================================
+   "Remind my partner" button and its WhatsApp sheet (src/components/remindPartner.js)
+   ============================================================================== */
+.remind-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--app-accent, #C86D51) 35%, white);
+  background: color-mix(in srgb, var(--app-accent, #C86D51) 10%, white);
+  color: var(--app-accent, #C86D51);
+  font: 700 0.85rem/1 var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+.remind-btn:hover { background: color-mix(in srgb, var(--app-accent, #C86D51) 18%, white); }
+.remind-btn:active { transform: scale(0.97); }
+
+/* A header that holds the button next to its own actions */
+.remind-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
+.remind-choices { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: var(--ui-space-3); }
+.remind-choice { cursor: pointer; border: 1px solid var(--ui-border); font: inherit; font-size: 0.85rem; }
+.remind-choice.accent { background: var(--app-accent); border-color: var(--app-accent); color: #fff; }
+.remind-preview {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 220px;
+  margin-bottom: var(--ui-space-4);
+  border-radius: var(--ui-radius);
+  background: var(--ui-surface-2);
+  overflow: hidden;
+}
+.remind-preview img { display: block; width: 100%; max-height: 52dvh; object-fit: contain; }
+.remind-loading { color: var(--ui-muted); font-size: 0.9rem; padding: var(--ui-space-5); text-align: center; }
+.remind-text { width: 100%; min-height: 120px; resize: vertical; font-family: var(--font-body); line-height: 1.45; padding: 10px 12px; margin-top: 4px; }
+.remind-phone { margin-top: var(--ui-space-4); }
+.remind-phone summary { cursor: pointer; color: var(--ui-muted); font-size: 0.88rem; font-weight: 600; }
+.remind-phone input { width: 100%; margin-top: var(--ui-space-2); }
+.remind-hint { color: var(--ui-muted); font-size: 0.82rem; margin: var(--ui-space-2) 0 0; }
+.remind-send { gap: 8px; }

@@ -6,6 +6,8 @@ import {
 } from '../services/supabase.js';
 import { confirmDialog } from '../components/ui.js';
 import { escapeHtml } from '../utils/escapeHtml.js';
+import { remindButton, setRemindSource } from '../components/remindPartner.js';
+import { noteCards } from '../components/remind/cards.js';
 
 export async function mountQuotes(container, navigate) {
   const household = await getActiveHousehold();
@@ -16,6 +18,7 @@ export async function mountQuotes(container, navigate) {
   let isModalOpen = false;
   let editingQuoteId = null;
   let activePickerQuoteId = null;
+  setRemindSource(() => noteCards({ quotes }));
 
   // Local storage cache key
   const STORAGE_QUOTES_KEY = 'andinu_cache_quotes';
@@ -197,9 +200,12 @@ export async function mountQuotes(container, navigate) {
             <h1 class="quotes-title">Note Board</h1>
             <p class="quotes-subtitle">Funny phrases, sweet reminders, and things we say to each other.</p>
           </div>
-          <button id="btn-open-add-quote" class="quotes-primary-action-btn">
-            <span>📌</span> Stick a Note
-          </button>
+          <div class="remind-actions">
+            ${remindButton()}
+            <button id="btn-open-add-quote" class="quotes-primary-action-btn">
+              <span>📌</span> Stick a Note
+            </button>
+          </div>
         </div>
 
         <!-- Filter Bar -->

@@ -8,6 +8,8 @@ import { escapeHtml } from '../utils/escapeHtml.js';
 import { renderParagraphs } from '../utils/richText.js';
 import { resizeImage, blobToDataUrl } from '../utils/images.js';
 import { toast, confirmDialog } from '../components/ui.js';
+import { remindButton, setRemindSource } from '../components/remindPartner.js';
+import { diaryCards } from '../components/remind/cards.js';
 
 const BUCKET = 'journal-images';
 const STORAGE_ENTRIES_KEY = 'andinu_cache_diary';
@@ -73,6 +75,7 @@ export async function mountDiary(container, navigate) {
   let filterYear = '';
   let filterMonth = ''; // '01'..'12'
   let query = '';
+  setRemindSource(() => diaryCards({ entries }));
 
   // ---- Data ---------------------------------------------------------------
 
@@ -147,7 +150,10 @@ export async function mountDiary(container, navigate) {
           <h1 class="diary-title">Our Diary</h1>
           <p class="diary-subtitle">Trips, days out and everything we want to remember together.</p>
         </div>
-        <button id="diary-new" class="diary-btn">＋ New story</button>
+        <div class="remind-actions">
+          ${remindButton()}
+          <button id="diary-new" class="diary-btn">＋ New story</button>
+        </div>
       </div>
 
       ${entries.length ? renderToolbar() : ''}

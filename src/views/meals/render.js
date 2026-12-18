@@ -5,6 +5,7 @@ import {
   Share2, Utensils, Users, Repeat, Star, CircleHelp, ListPlus, Refrigerator, BookOpen, CalendarPlus, Tag
 } from 'lucide';
 import { icon } from '../../components/ui.js';
+import { remindButton } from '../../components/remindPartner.js';
 import { escapeHtml as esc } from '../../utils/escapeHtml.js';
 import {
   amountLabel, categoryOf, CATEGORIES, COMMON_UNITS, formatQty, toNumber, ingredientKey, isStapleItem, shortfall
@@ -66,6 +67,7 @@ export function renderShell(vm) {
           <h1 class="ui-page-title">Meals</h1>
           <p class="mp-subtitle">${esc(shortDate(vm.dates[0]))} to ${esc(shortDate(vm.dates[6]))}</p>
         </div>
+        ${remindButton()}
       </header>
       <nav class="ui-tabs mp-tabs" role="tablist" aria-label="Meal prep sections">
         ${tabs.map(([id, label, badge]) => `
