@@ -9,6 +9,8 @@ import { escapeHtml } from '../utils/escapeHtml.js';
 import { renderParagraphs } from '../utils/richText.js';
 import { resizeImage, blobToDataUrl } from '../utils/images.js';
 import { toast, confirmDialog } from '../components/ui.js';
+import { remindButton, setRemindSource } from '../components/remindPartner.js';
+import { letterCards } from '../components/remind/cards.js';
 
 const BUCKET = 'journal-images';
 const STORAGE_ENTRIES_KEY = 'andinu_cache_journal';
@@ -48,6 +50,7 @@ export async function mountJournal(container, navigate) {
   let filter = 'all';
   let modal = null; // null | { id|null, author, date, title, body, images: [{path, url}], scanning, saving, error }
   let lightboxUrl = null;
+  setRemindSource(() => letterCards({ entries }));
 
   // ---- Data ---------------------------------------------------------------
 
@@ -239,7 +242,10 @@ export async function mountJournal(container, navigate) {
             <h1 class="journal-title">Our Letters</h1>
             <p class="journal-subtitle">Letters, thoughts and the things we don't say out loud often enough.</p>
           </div>
-          <button id="journal-new" class="quotes-primary-action-btn"><span>✒️</span> Write</button>
+          <div class="remind-actions">
+            ${remindButton()}
+            <button id="journal-new" class="quotes-primary-action-btn"><span>✒️</span> Write</button>
+          </div>
         </div>
 
         <div class="journal-filter-bar">

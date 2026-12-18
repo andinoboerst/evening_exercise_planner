@@ -27,6 +27,8 @@ import {
   renderDeleteRecurringDialog
 } from './dialogs.js';
 import { confirmDialog, toast } from '../../components/ui.js';
+import { remindButton, setRemindSource } from '../../components/remindPartner.js';
+import { plannerCards } from '../../components/remind/cards.js';
 
 const VIEW_KEY = 'andinu_planner_view';
 
@@ -66,6 +68,7 @@ export async function mountPlanner(container, navigate) {
     }
   });
   const forms = createForms(store);
+  setRemindSource(() => plannerCards({ events: store.events, today: formatDateISO(new Date()) }));
 
   // Main Render Routine
   function render() {
@@ -147,6 +150,7 @@ export async function mountPlanner(container, navigate) {
 
             <!-- Top Action Pills -->
             <div class="planner-header-actions">
+              ${remindButton()}
               <button id="btn-add-event" class="planner-btn-primary">
                 <span class="btn-icon">+</span>
                 <span>Add Event</span>

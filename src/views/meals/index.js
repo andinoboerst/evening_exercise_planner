@@ -9,6 +9,8 @@ import {
 } from './planning.js';
 import { toast, confirmDialog } from '../../components/ui.js';
 import { wakeLockService } from '../../services/wakeLock.js';
+import { setRemindSource } from '../../components/remindPartner.js';
+import { mealCards } from '../../components/remind/cards.js';
 
 const TAB_KEY = 'andinu_meals_tab';
 
@@ -27,6 +29,11 @@ export async function mountMeals(container) {
     busy: false
   };
   let today = todayISO();
+  // Remind partner: next meals first, or the shopping list first when that tab is open
+  setRemindSource(() => {
+    const cards = mealCards({ entries: state.entries, recipes: store.recipeById(), shopping: state.shopping, today: todayISO() });
+    return ui.tab === 'shop' ? cards.reverse() : cards;
+  });
 
   // -------------------------------------------------------------------------
   // View model

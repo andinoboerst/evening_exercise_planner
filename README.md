@@ -26,6 +26,12 @@ The meal prep page follows one weekly loop: plan, shop, cook.
 
 Code: pure logic in `ingredients.js` (units, parsing, aisles, amounts), `recipeCategories.js` (recipe categories and the guess for old recipes) and `planning.js` (shopping needs, pantry use, suggestions), both unit tested; data and sync in `store.js`; HTML in `render.js`; events in `index.js`. Changes sync between phones through Supabase realtime.
 
+## Remind my partner
+
+Every main page has a **Remind partner** button in its header. It opens a sheet with a picture of the latest changes and a friendly message for WhatsApp: the next meals or the shopping list, the next days in the planner, new list items, the newest note, that a letter is waiting (never its text), the newest diary story, or today on Home. On a phone, "Send on WhatsApp" opens the share menu with picture and text; on a laptop it copies the picture and opens WhatsApp Web. The partner's number is optional and stays on the phone.
+
+Code: what each page shows and the message text in `src/components/remind/cards.js` (unit tested), the picture in `src/components/remind/image.js`, the button and sheet in `src/components/remindPartner.js`.
+
 ## Design system
 
 `src/styles/16-design-system.css` holds the shared tokens (colours, spacing, radius, type) and components (`ui-btn`, `ui-input`, `ui-card`, `ui-chip`, `ui-tabs`, `ui-sheet`). Each page sets its own `--app-accent`. Toasts, the confirm dialog and Lucide icons come from `src/components/ui.js`. Fonts: Newsreader for headings, Plus Jakarta Sans for text, Caveat for handwriting.
